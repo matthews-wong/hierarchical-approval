@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// z.coerce.date() alone turns null and booleans into 1970 timestamps, which
+// would expire the instance on the first scheduler tick.
+const ExpiresAtInputSchema = z.union([z.date(), z.string(), z.number()]);
+
 export const SubmitOptionsSchema = z.object({
   templateName: z.string().min(1),
   documentId: z.string().min(1),
@@ -7,9 +11,7 @@ export const SubmitOptionsSchema = z.object({
   submittedBy: z.string().min(1),
   data: z.record(z.string(), z.unknown()).default({}),
   metadata: z.record(z.string(), z.unknown()).default({}),
-  // z.coerce.date() alone turns null and booleans into 1970 timestamps, which
-  // would expire the instance on the first scheduler tick.
-  expiresAt: z.union([z.date(), z.string(), z.number()]).pipe(z.coerce.date()).optional(),
+  expiresAt: ExpiresAtInputSchema.pipe(z.coerce.date()).optional(),
   deadlineAction: z.enum(['cancel', 'reject']).optional(),
 });
 
@@ -139,6 +141,16 @@ export const UpdateDataOptionsSchema = z.object({
 export type SubmitOptions = Omit<z.input<typeof SubmitOptionsSchema>, 'expiresAt'> & {
   expiresAt?: Date | string | number;
 };
+
+// Compile-time guard: fails typecheck if the hand-declared `expiresAt` drifts
+// from what the schema accepts, in either direction.
+type MutuallyAssignable<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
+const expiresAtMatchesSchema: MutuallyAssignable<
+  NonNullable<SubmitOptions['expiresAt']>,
+  z.input<typeof ExpiresAtInputSchema>
+> = true;
+void expiresAtMatchesSchema;
+
 export type ApproveOptions = z.infer<typeof ApproveOptionsSchema>;
 export type RejectOptions = z.infer<typeof RejectOptionsSchema>;
 export type DelegateOptions = z.infer<typeof DelegateOptionsSchema>;
