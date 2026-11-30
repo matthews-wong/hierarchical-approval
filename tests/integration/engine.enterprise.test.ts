@@ -832,6 +832,8 @@ describe('Cursor pagination', () => {
     const engine = new ApprovalEngine({ adapter });
     await expect(engine.queryInstancesByCursor({}, { limit: 10 }))
       .rejects.toThrow(ApprovalError);
+    await expect(engine.queryInstancesByCursor({}, { limit: 10 }))
+      .rejects.toMatchObject({ code: 'NOT_SUPPORTED' });
     await engine.shutdown();
   });
 });
