@@ -44,8 +44,8 @@ describe('ApprovalError.toHttpStatus', () => {
 describe('README error-code table', () => {
   const SRC_DIR = fileURLToPath(new URL('../../src', import.meta.url));
   const README = readFileSync(fileURLToPath(new URL('../../README.md', import.meta.url)), 'utf8');
-  // The code is the last string argument of `new ApprovalError(message, 'CODE')`. errors.ts is
-  // skipped: its subclass codes are documented by class, not by code.
+  // The code is the last string argument of `new ApprovalError(message, 'CODE')` or of a subclass's
+  // `super(message, 'CODE')`.
   const CODE_ARG = /,\s*'([A-Z][A-Z_]+)',?\s*\)/g;
 
   const sourceFiles = (dir: string): string[] =>
@@ -57,18 +57,39 @@ describe('README error-code table', () => {
           : [],
     );
 
-  const codesInSource = new Set(
-    sourceFiles(SRC_DIR)
-      .filter((file) => basename(file) !== 'errors.ts')
-      .flatMap((file) => [...readFileSync(file, 'utf8').matchAll(CODE_ARG)].map((m) => m[1]!)),
+  // errors.ts holds the subclasses; they are documented by class name in a separate table.
+  const sourceCodes = (file: string): string[] =>
+    [...readFileSync(file, 'utf8').matchAll(CODE_ARG)].map((m) => m[1]!);
+  const plainCodeFiles = sourceFiles(SRC_DIR).filter((file) => basename(file) !== 'errors.ts');
+  const codesInSource = new Set(plainCodeFiles.flatMap(sourceCodes));
+  // Only rows of the form "| `CODE` | status | ...", so a code mentioned in prose does not count.
+  const codesInTable = new Set(
+    [...README.matchAll(/^\|\s*`([A-Z][A-Z_]+)`\s*\|/gm)].map((m) => m[1]!),
   );
+  // A scan that silently stops matching would pass vacuously; the library raises well over this many.
+  const MIN_SCANNED_CODES = 13;
+  const subclassNames = [
+    ...readFileSync(join(SRC_DIR, 'errors.ts'), 'utf8').matchAll(
+      /^export class (\w+) extends ApprovalError\b/gm,
+    ),
+  ].map((m) => m[1]!);
+  const MIN_SUBCLASSES = 5;
 
   it('finds the codes it is meant to guard', () => {
+    expect(codesInSource.size).toBeGreaterThanOrEqual(MIN_SCANNED_CODES);
     expect(codesInSource).toContain('ALREADY_ACTED');
     expect(codesInSource).toContain('INCOMPLETE_CHAIN');
   });
 
-  it.each([...codesInSource])('documents %s', (code) => {
-    expect(README).toContain(`\`${code}\``);
+  it.each([...codesInSource])('documents %s in the error table', (code) => {
+    expect(codesInTable).toContain(code);
+  });
+
+  it('finds the subclasses it is meant to guard', () => {
+    expect(subclassNames.length).toBeGreaterThanOrEqual(MIN_SUBCLASSES);
+  });
+
+  it.each(subclassNames)('documents %s in the class table', (name) => {
+    expect(README).toMatch(new RegExp(`^\\|\\s*\`${name}\`\\s*\\|`, 'm'));
   });
 });
