@@ -9,6 +9,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `new ApprovalEngine()` now throws an `ApprovalValidationError` naming the `adapter` option when it is
   omitted, instead of failing later with a bare `TypeError`.
+- `new ApprovalEngine()` now also throws an `ApprovalValidationError` listing any required
+  `IStorageAdapter` methods the adapter lacks, instead of a `TypeError` on first use.
 - `WebhookNotificationAdapter.notify()` no longer rejects when the configured logger throws while
   reporting a failed delivery.
 - `RedactingAuditAdapter.append()` still forwards the original entry when the configured logger throws

@@ -23,6 +23,18 @@ describe('ApprovalEngine construction', () => {
     expect(construct).toThrow(MISSING_ADAPTER);
   });
 
+  it('names every required storage method an adapter is missing', () => {
+    const adapter = new MemoryAdapter();
+    const incomplete = {
+      ...adapter,
+      saveTemplate: adapter.saveTemplate.bind(adapter),
+    };
+    const construct = () => new ApprovalEngine({ adapter: incomplete as never });
+    expect(construct).toThrow(ApprovalValidationError);
+    expect(construct).toThrow(/missing.*getTemplate.*appendAuditEntry/);
+    expect(construct).not.toThrow(/saveTemplate/);
+  });
+
   it('constructs with only an adapter and starts with no templates', async () => {
     const engine = new ApprovalEngine({ adapter: new MemoryAdapter() });
     try {

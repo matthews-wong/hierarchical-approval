@@ -824,6 +824,7 @@ describe('Cursor pagination', () => {
       getInstancesByApprover: vi.fn().mockResolvedValue({ items: [], total: 0 }),
       getInstancesByFilter: vi.fn().mockResolvedValue({ items: [], total: 0 }),
       getOverdueInstances: vi.fn().mockResolvedValue([]),
+      countInstances: vi.fn().mockResolvedValue(0),
       getIdempotentInstance: vi.fn().mockResolvedValue(null),
       appendAuditEntry: vi.fn(),
       // no getInstancesByCursor
