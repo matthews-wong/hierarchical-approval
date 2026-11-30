@@ -121,6 +121,22 @@ const MAX_SUBWORKFLOW_DEPTH = 5;
 const DEFAULT_PURGE_LIMIT = 1000;
 const DEFAULT_MAX_REMINDERS = 3;
 const DEFAULT_MAX_ATTEMPTS = 3;
+
+/** Non-optional {@link IStorageAdapter} methods; `satisfies` fails typecheck on a misspelling. */
+const REQUIRED_ADAPTER_METHODS = [
+  'saveTemplate',
+  'getTemplate',
+  'listTemplates',
+  'saveInstance',
+  'updateInstance',
+  'getInstance',
+  'getInstancesByApprover',
+  'getInstancesByFilter',
+  'getOverdueInstances',
+  'countInstances',
+  'getIdempotentInstance',
+  'appendAuditEntry',
+] as const satisfies readonly (keyof IStorageAdapter)[];
 const DEFAULT_BASE_DELAY_MS = 50;
 const TERMINAL_STATUSES = new Set<ApprovalInstance['status']>([
   'approved',
@@ -511,12 +527,21 @@ export class ApprovalEngine {
   private schedulerStopped = false;
 
   /**
-   * @throws {@link ApprovalValidationError} if `opts` or `opts.adapter` is missing.
+   * @throws {@link ApprovalValidationError} if `opts` or `opts.adapter` is missing, or if the
+   * adapter lacks a required {@link IStorageAdapter} method.
    */
   constructor(private readonly opts: ApprovalEngineOptions) {
     if (!opts?.adapter) {
       throw new ApprovalValidationError(
         'ApprovalEngine requires an `adapter` option (an IStorageAdapter such as MemoryAdapter)',
+      );
+    }
+    const missingMethods = REQUIRED_ADAPTER_METHODS.filter(
+      (method) => typeof opts.adapter[method] !== 'function',
+    );
+    if (missingMethods.length > 0) {
+      throw new ApprovalValidationError(
+        `ApprovalEngine \`adapter\` is missing required IStorageAdapter methods: ${missingMethods.join(', ')}`,
       );
     }
     this.tenantId = opts.tenantId ?? 'default';
