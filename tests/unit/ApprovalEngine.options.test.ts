@@ -35,6 +35,20 @@ describe('ApprovalEngine construction', () => {
     expect(construct).not.toThrow(/saveTemplate/);
   });
 
+  it('reports exactly one method when only that one is missing', () => {
+    const adapter = new MemoryAdapter();
+    const incomplete = Object.create(adapter, { countInstances: { value: undefined } });
+    const construct = () => new ApprovalEngine({ adapter: incomplete as never });
+    expect(construct).toThrow(/missing required IStorageAdapter methods: countInstances$/);
+  });
+
+  it('treats a present but non-function member as missing', () => {
+    const adapter = new MemoryAdapter();
+    const broken = Object.create(adapter, { getTemplate: { value: 'x' } });
+    const construct = () => new ApprovalEngine({ adapter: broken as never });
+    expect(construct).toThrow(/missing required IStorageAdapter methods: getTemplate$/);
+  });
+
   it('constructs with only an adapter and starts with no templates', async () => {
     const engine = new ApprovalEngine({ adapter: new MemoryAdapter() });
     try {
