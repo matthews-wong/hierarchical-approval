@@ -45,8 +45,12 @@ export interface EscalationSchedulerOpts {
  * const scheduler = new EscalationScheduler({
  *   adapter,
  *   tenantId: 'tenant-1',
- *   onEscalate: (id) => engine.escalate(id),
- *   onExpire: (id, action) => engine.expire(id, action),
+ *   onEscalate: async (id) => {
+ *     await engine.escalate(id, { escalatedBy: 'system' });
+ *   },
+ *   onExpire: async (id) => {
+ *     await engine.cancel(id, { cancelledBy: 'system', reason: 'deadline passed' });
+ *   },
  *   pollIntervalMs: 30_000,
  * });
  * scheduler.start();
