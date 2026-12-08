@@ -48,8 +48,13 @@ export interface EscalationSchedulerOpts {
  *   onEscalate: async (id) => {
  *     await engine.escalate(id, { escalatedBy: 'system' });
  *   },
- *   onExpire: async (id) => {
- *     await engine.cancel(id, { cancelledBy: 'system', reason: 'deadline passed' });
+ *   onExpire: async (id, deadlineAction) => {
+ *     const reason = 'deadline passed';
+ *     if (deadlineAction === 'reject') {
+ *       await engine.reject(id, { approverId: 'system', reason });
+ *       return;
+ *     }
+ *     await engine.cancel(id, { cancelledBy: 'system', reason });
  *   },
  *   pollIntervalMs: 30_000,
  * });
