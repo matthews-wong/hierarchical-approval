@@ -1,5 +1,6 @@
 import type { Logger } from '../../utils/Logger.js';
 import { noopLogger } from '../../utils/Logger.js';
+import { ApprovalValidationError } from '../../errors.js';
 import type {
   INotificationAdapter,
   NotificationEvent,
@@ -51,7 +52,15 @@ export class CompositeNotificationAdapter implements INotificationAdapter {
   private readonly children: NamedNotificationChild[];
   private readonly logger: Logger;
 
+  /**
+   * @throws {@link ApprovalValidationError} if `options.children` is not an array.
+   */
   constructor(options: CompositeNotificationAdapterOptions) {
+    if (!Array.isArray(options?.children)) {
+      throw new ApprovalValidationError(
+        `CompositeNotificationAdapter: children must be an array, got ${String(options?.children)}.`,
+      );
+    }
     this.children = options.children.map((child, i) =>
       isNamed(child) ? child : { name: `child[${i}]`, adapter: child },
     );
