@@ -1,6 +1,7 @@
 import type { IMetricsAdapter, MetricName } from '../../adapters/IMetricsAdapter.js';
 import type { Logger } from '../../utils/Logger.js';
 import { noopLogger } from '../../utils/Logger.js';
+import { ApprovalValidationError } from '../../errors.js';
 
 /**
  * Configuration for {@link CompositeMetricsAdapter}.
@@ -41,8 +42,14 @@ export class CompositeMetricsAdapter implements IMetricsAdapter {
 
   /**
    * @param config - The child adapters and optional logger.
+   * @throws {@link ApprovalValidationError} if `config.children` is not an array.
    */
   constructor(config: CompositeMetricsAdapterConfig) {
+    if (!Array.isArray(config?.children)) {
+      throw new ApprovalValidationError(
+        `CompositeMetricsAdapter: children must be an array, got ${String(config?.children)}.`,
+      );
+    }
     this.children = [...config.children];
     this.logger = config.logger ?? noopLogger;
   }
