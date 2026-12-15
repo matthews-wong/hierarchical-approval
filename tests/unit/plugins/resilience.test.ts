@@ -289,6 +289,23 @@ describe('CompositeAuthorizationPolicy — child normalization', () => {
   });
 });
 
+describe('CompositeAuthorizationPolicy — constructor validation', () => {
+  it.each([
+    ['missing', undefined],
+    ['a string', 'policy-a'],
+    ['an object', {}],
+  ])('rejects a policies option that is %s, naming the value', (_label, policies) => {
+    const build = (): CompositeAuthorizationPolicy =>
+      new CompositeAuthorizationPolicy({
+        policies: policies as unknown as readonly never[],
+        mode: 'and',
+      });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(/CompositeAuthorizationPolicy: policies must be an array, got/);
+  });
+});
+
 describe('RateLimitMiddleware — constructor validation', () => {
   it('rejects a non-positive capacity', () => {
     expect(() => new RateLimitMiddleware({ capacity: 0, refillTokensPerSecond: 1 })).toThrow(

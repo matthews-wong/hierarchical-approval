@@ -1,5 +1,5 @@
 import type { IAuthorizationPolicy, AuthorizationContext } from '../../engine/IAuthorizationPolicy.js';
-import { ApprovalForbiddenError } from '../../errors.js';
+import { ApprovalForbiddenError, ApprovalValidationError } from '../../errors.js';
 
 /**
  * How child policies are combined.
@@ -41,7 +41,15 @@ export class CompositeAuthorizationPolicy implements IAuthorizationPolicy {
   private readonly policies: readonly IAuthorizationPolicy[];
   private readonly mode: CompositeMode;
 
+  /**
+   * @throws {@link ApprovalValidationError} if `options.policies` is not an array.
+   */
   constructor(options: CompositeAuthorizationPolicyOptions) {
+    if (!Array.isArray(options?.policies)) {
+      throw new ApprovalValidationError(
+        `CompositeAuthorizationPolicy: policies must be an array, got ${String(options?.policies)}.`,
+      );
+    }
     this.policies = [...options.policies];
     this.mode = options.mode;
   }
