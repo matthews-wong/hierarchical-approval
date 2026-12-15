@@ -11,6 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   omitted, instead of failing later with a bare `TypeError`.
 - `new ApprovalEngine()` now also throws an `ApprovalValidationError` listing any required
   `IStorageAdapter` methods the adapter lacks, instead of a `TypeError` on first use.
+- `CompositeAuthorizationPolicy`, `CompositeMetricsAdapter`, `CompositeAuditAdapter` and
+  `CompositeNotificationAdapter` now throw an `ApprovalValidationError` when `policies` / `children` is
+  missing or not an array, instead of a bare `TypeError` (or silently splitting a string).
 - `WebhookNotificationAdapter.notify()` no longer rejects when the configured logger throws while
   reporting a failed delivery.
 - `RedactingAuditAdapter.append()` still forwards the original entry when the configured logger throws
