@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { ApprovalValidationError } from '../../../src/errors.js';
 import {
   OutboxNotificationAdapter,
   InMemoryOutboxStore,
@@ -694,6 +695,20 @@ describe('OutboxNotificationAdapter — drain & delivery', () => {
       expect.any(Error),
       expect.objectContaining({ id: 'r1' }),
     );
+  });
+});
+
+describe('CompositeNotificationAdapter — constructor validation', () => {
+  it.each([
+    ['missing', undefined],
+    ['a string', 'child'],
+    ['an object', {}],
+  ])('rejects a children option that is %s, naming the value', (_label, children) => {
+    const build = (): CompositeNotificationAdapter =>
+      new CompositeNotificationAdapter({ children: children as unknown as readonly never[] });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(/CompositeNotificationAdapter: children must be an array, got/);
   });
 });
 
