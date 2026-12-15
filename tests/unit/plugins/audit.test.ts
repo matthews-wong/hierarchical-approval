@@ -770,6 +770,20 @@ describe('RedactingAuditAdapter', () => {
   });
 });
 
+describe('CompositeAuditAdapter — constructor validation', () => {
+  it.each([
+    ['missing', undefined],
+    ['a string', 'child'],
+    ['an object', {}],
+  ])('rejects a children option that is %s, naming the value', (_label, children) => {
+    const build = (): CompositeAuditAdapter =>
+      new CompositeAuditAdapter({ children: children as unknown as readonly never[] });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(/CompositeAuditAdapter: children must be an array, got/);
+  });
+});
+
 describe('CompositeAuditAdapter', () => {
   it('fans the entry out to every child', async () => {
     const a = { append: vi.fn(async () => {}) };

@@ -2,6 +2,7 @@ import type { IAuditAdapter } from '../../adapters/IAuditAdapter.js';
 import type { AuditEntry, ApprovalInstance } from '../../types/index.js';
 import type { Logger } from '../../utils/Logger.js';
 import { noopLogger } from '../../utils/Logger.js';
+import { ApprovalValidationError } from '../../errors.js';
 
 /** A child adapter, optionally tagged with a stable identity for diagnostics. */
 export interface CompositeChild {
@@ -52,7 +53,15 @@ export class CompositeAuditAdapter implements IAuditAdapter {
   private readonly children: ReadonlyArray<{ id: string; adapter: IAuditAdapter }>;
   private readonly logger: Logger;
 
+  /**
+   * @throws {@link ApprovalValidationError} if `options.children` is not an array.
+   */
   constructor(options: CompositeAuditAdapterOptions) {
+    if (!Array.isArray(options?.children)) {
+      throw new ApprovalValidationError(
+        `CompositeAuditAdapter: children must be an array, got ${String(options?.children)}.`,
+      );
+    }
     this.logger = options.logger ?? noopLogger;
     this.children = options.children.map(normalize);
   }
