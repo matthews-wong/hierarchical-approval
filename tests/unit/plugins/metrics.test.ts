@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { ApprovalValidationError } from '../../../src/errors.js';
 import {
   PrometheusMetricsAdapter,
   DEFAULT_TIMING_BUCKETS_MS,
@@ -341,6 +342,20 @@ describe('PrometheusMetricsAdapter', () => {
       // metric{labels} value  OR  metric value
       expect(line).toMatch(/^[a-zA-Z_:][a-zA-Z0-9_:]*(\{.*\})? -?\d+(\.\d+)?$/);
     }
+  });
+});
+
+describe('CompositeMetricsAdapter — constructor validation', () => {
+  it.each([
+    ['missing', undefined],
+    ['a string', 'prom'],
+    ['an object', {}],
+  ])('rejects a children option that is %s, naming the value', (_label, children) => {
+    const build = (): CompositeMetricsAdapter =>
+      new CompositeMetricsAdapter({ children: children as unknown as readonly never[] });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(/CompositeMetricsAdapter: children must be an array, got/);
   });
 });
 
