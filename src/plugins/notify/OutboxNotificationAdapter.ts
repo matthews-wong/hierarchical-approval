@@ -8,6 +8,7 @@ import type {
 } from '../../adapters/INotificationAdapter.js';
 import type { IOutboxStore, OutboxRecord } from './IOutboxStore.js';
 import { InMemoryOutboxStore } from './InMemoryOutboxStore.js';
+import { ApprovalValidationError } from '../../errors.js';
 
 /**
  * Transport that performs the actual side-effecting delivery of a single event
@@ -80,7 +81,15 @@ export class OutboxNotificationAdapter implements INotificationAdapter {
   /** Guards against concurrent {@link drain} runs causing double-delivery. */
   private draining: Promise<number> | null = null;
 
+  /**
+   * @throws {@link ApprovalValidationError} if `options.transport` is not a function.
+   */
   constructor(options: OutboxNotificationAdapterOptions) {
+    if (typeof options?.transport !== 'function') {
+      throw new ApprovalValidationError(
+        `OutboxNotificationAdapter: transport must be a function, got ${String(options?.transport)}.`,
+      );
+    }
     this.transport = options.transport;
     this.store = options.store ?? new InMemoryOutboxStore();
     this.clock = options.clock ?? systemClock;

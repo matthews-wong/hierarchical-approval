@@ -118,6 +118,18 @@ describe('InMemoryOutboxStore', () => {
 });
 
 describe('OutboxNotificationAdapter — notify/enqueue', () => {
+  it.each([
+    ['missing', undefined, 'undefined'],
+    ['a string', 'smtp', 'smtp'],
+  ])('rejects a transport that is %s, naming the value', (_label, transport, shown) => {
+    // Simulates a JS caller bypassing the type checker.
+    const build = (): OutboxNotificationAdapter =>
+      new OutboxNotificationAdapter({ transport: transport as unknown as () => void });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(`OutboxNotificationAdapter: transport must be a function, got ${shown}.`);
+  });
+
   it('notify enqueues and never throws; record preserves tenantId + partitionKey', async () => {
     const clock = new ManualClock(1234);
     const store = new InMemoryOutboxStore();
