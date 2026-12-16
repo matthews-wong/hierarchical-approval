@@ -92,6 +92,21 @@ describe('WebhookNotificationAdapter — successful delivery', () => {
   });
 });
 
+describe('WebhookNotificationAdapter — constructor validation', () => {
+  it.each([
+    ['missing', undefined, 'undefined'],
+    ['empty', '', ''],
+    ['not a string', 42, '42'],
+  ])('rejects a url that is %s, naming the value', (_label, url, shown) => {
+    // Simulates a JS caller bypassing the type checker.
+    const build = (): WebhookNotificationAdapter =>
+      new WebhookNotificationAdapter({ url: url as unknown as string });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(`WebhookNotificationAdapter: url must be a non-empty string, got ${shown}.`);
+  });
+});
+
 describe('WebhookNotificationAdapter — signing', () => {
   it('signs with HMAC-SHA256 over `<timestamp>.<body>` in t=,v1= form, verifiable independently', async () => {
     const clock = new ManualClock(1_700_000_000_000);
