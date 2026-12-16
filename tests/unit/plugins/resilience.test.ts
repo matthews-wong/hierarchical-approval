@@ -48,6 +48,30 @@ describe('RbacAuthorizationPolicy — default modes', () => {
   });
 });
 
+describe('RbacAuthorizationPolicy — constructor validation', () => {
+  it.each([
+    ['missing', undefined],
+    ['a string', 'admin'],
+  ])('rejects a roleProvider that is %s, naming the value', (_label, roleProvider) => {
+    // Simulates a JS caller bypassing the type checker.
+    const build = (): RbacAuthorizationPolicy =>
+      new RbacAuthorizationPolicy({
+        rules: {},
+        roleProvider: roleProvider as unknown as () => string[],
+      });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(new RegExp(`RbacAuthorizationPolicy: roleProvider must be a function, got ${String(roleProvider)}\\.`));
+  });
+
+  it('rejects a missing options object', () => {
+    const build = (): RbacAuthorizationPolicy =>
+      new RbacAuthorizationPolicy(undefined as unknown as never);
+
+    expect(build).toThrow(/roleProvider must be a function, got undefined/);
+  });
+});
+
 describe('RbacAuthorizationPolicy — requirements', () => {
   it("'allow-all' bypasses the role check entirely", async () => {
     const policy = new RbacAuthorizationPolicy({
