@@ -1,6 +1,7 @@
 import type { IAuthorizationPolicy, AuthorizationContext } from '../../engine/IAuthorizationPolicy.js';
 import type { Logger } from '../../utils/Logger.js';
 import { noopLogger } from '../../utils/Logger.js';
+import { ApprovalValidationError } from '../../errors.js';
 
 /** All operation discriminants the engine may authorize. */
 export type AuthorizationOperation = AuthorizationContext['operation'];
@@ -87,7 +88,15 @@ export class RbacAuthorizationPolicy implements IAuthorizationPolicy {
   private readonly roleProvider: RoleProviderFn;
   private readonly logger: Logger;
 
+  /**
+   * @throws {@link ApprovalValidationError} if `options.roleProvider` is not a function.
+   */
   constructor(options: RbacAuthorizationPolicyOptions) {
+    if (typeof options?.roleProvider !== 'function') {
+      throw new ApprovalValidationError(
+        `RbacAuthorizationPolicy: roleProvider must be a function, got ${String(options?.roleProvider)}.`,
+      );
+    }
     this.rules = { ...options.rules };
     this.defaultMode = options.defaultMode ?? 'deny';
     this.tenantIdFn = options.tenantIdFn ?? ((ctx) => ctx.instance.tenantId);
