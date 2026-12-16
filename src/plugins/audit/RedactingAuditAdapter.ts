@@ -2,6 +2,7 @@ import type { IAuditAdapter } from '../../adapters/IAuditAdapter.js';
 import type { AuditEntry, ApprovalInstance } from '../../types/index.js';
 import type { Logger } from '../../utils/Logger.js';
 import { noopLogger, safeLogger } from '../../utils/Logger.js';
+import { ApprovalValidationError } from '../../errors.js';
 
 /** Default token substituted in place of redacted values. */
 export const DEFAULT_REDACTION_MASK = '[REDACTED]';
@@ -149,7 +150,15 @@ export class RedactingAuditAdapter implements IAuditAdapter {
   private readonly mask: string;
   private readonly logger: Logger;
 
+  /**
+   * @throws {@link ApprovalValidationError} if `options.inner` has no `append` method.
+   */
   constructor(options: RedactingAuditAdapterOptions) {
+    if (typeof options?.inner?.append !== 'function') {
+      throw new ApprovalValidationError(
+        `RedactingAuditAdapter: inner must be an audit adapter, got ${String(options?.inner)}.`,
+      );
+    }
     this.inner = options.inner;
     this.mask = options.mask ?? DEFAULT_REDACTION_MASK;
     this.freeTextFields = options.freeTextFields ?? [];

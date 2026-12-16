@@ -579,6 +579,19 @@ describe('HashChainAuditAdapter — never throws', () => {
 });
 
 describe('RedactingAuditAdapter', () => {
+  it.each([
+    ['missing', undefined, 'undefined'],
+    ['a string', 'chain', 'chain'],
+    ['an object without append', {}, '[object Object]'],
+  ])('rejects an inner adapter that is %s, naming the value', (_label, inner, shown) => {
+    // Simulates a JS caller bypassing the type checker.
+    const build = (): RedactingAuditAdapter =>
+      new RedactingAuditAdapter({ inner: inner as unknown as IAuditAdapter });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(`RedactingAuditAdapter: inner must be an audit adapter, got ${shown}.`);
+  });
+
   function capturingInner() {
     const seen: { entry: AuditEntry }[] = [];
     const inner: IAuditAdapter = {
