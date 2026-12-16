@@ -8,6 +8,7 @@ import type {
   INotificationAdapter,
   NotificationEvent,
 } from '../../adapters/INotificationAdapter.js';
+import { ApprovalValidationError } from '../../errors.js';
 import type { HttpClient } from './IHttpClient.js';
 import { getDefaultHttpClient } from './IHttpClient.js';
 
@@ -171,7 +172,15 @@ export class WebhookNotificationAdapter implements INotificationAdapter {
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly random: () => number;
 
+  /**
+   * @throws {@link ApprovalValidationError} if `options.url` is not a non-empty string.
+   */
   constructor(options: WebhookNotificationAdapterOptions) {
+    if (typeof options?.url !== 'string' || options.url === '') {
+      throw new ApprovalValidationError(
+        `WebhookNotificationAdapter: url must be a non-empty string, got ${String(options?.url)}.`,
+      );
+    }
     this.url = options.url;
     this.staticHeaders = options.headers ?? {};
     this.secret = options.secret;
