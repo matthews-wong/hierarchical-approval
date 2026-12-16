@@ -7,6 +7,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { EscalationScheduler } from '../../src/engine/EscalationScheduler.js';
 import type { IStorageAdapter } from '../../src/adapters/IStorageAdapter.js';
 import type { Logger } from '../../src/utils/Logger.js';
+import { ApprovalValidationError } from '../../src/errors.js';
 import type { ApprovalInstance } from '../../src/types/index.js';
 
 const NOW = new Date('2026-08-12T12:00:00.000Z');
@@ -319,6 +320,19 @@ describe('EscalationScheduler — reminders', () => {
 });
 
 describe('EscalationScheduler — error paths', () => {
+  it.each([
+    ['missing', undefined, 'undefined'],
+    ['a string', 'memory', 'memory'],
+    ['an object without getOverdueInstances', {}, '[object Object]'],
+  ])('rejects an adapter that is %s, naming the value', (_label, adapter, shown) => {
+    // Simulates a JS caller bypassing the type checker.
+    const build = (): EscalationScheduler =>
+      new EscalationScheduler({ adapter: adapter as unknown as IStorageAdapter, tenantId: 't1' });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(`EscalationScheduler: adapter must be a storage adapter, got ${shown}.`);
+  });
+
   it('logs a throwing onSlaBreach and still escalates', async () => {
     const { scheduler, adapter, handlers, calls } = makeScheduler();
     handlers.onSlaBreach.mockRejectedValue(new Error('boom'));
