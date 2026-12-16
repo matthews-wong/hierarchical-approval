@@ -14,6 +14,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `CompositeAuthorizationPolicy`, `CompositeMetricsAdapter`, `CompositeAuditAdapter` and
   `CompositeNotificationAdapter` now throw an `ApprovalValidationError` when `policies` / `children` is
   missing or not an array, instead of a bare `TypeError` (or silently splitting a string).
+- `RbacAuthorizationPolicy` (`roleProvider`), `OutboxNotificationAdapter` (`transport`),
+  `RedactingAuditAdapter` (`inner`), `WebhookNotificationAdapter` (`url`) and `EscalationScheduler`
+  (`adapter`) now throw an `ApprovalValidationError` at construction when that option is missing or
+  invalid, instead of a bare `TypeError` or a failure on first use.
 - `WebhookNotificationAdapter.notify()` no longer rejects when the configured logger throws while
   reporting a failed delivery.
 - `RedactingAuditAdapter.append()` still forwards the original entry when the configured logger throws
