@@ -3,6 +3,7 @@ import type { Logger } from '../utils/Logger.js';
 import { noopLogger } from '../utils/Logger.js';
 import type { Clock } from '../utils/Clock.js';
 import { systemClock } from '../utils/Clock.js';
+import { ApprovalValidationError } from '../errors.js';
 
 export interface EscalationSchedulerOpts {
   /** Storage adapter holding the approval instances to inspect. */
@@ -68,7 +69,15 @@ export class EscalationScheduler {
   private readonly logger: Logger;
   private readonly clock: Clock;
 
+  /**
+   * @throws {@link ApprovalValidationError} if `opts.adapter` lacks `getOverdueInstances`.
+   */
   constructor(opts: EscalationSchedulerOpts) {
+    if (typeof opts?.adapter?.getOverdueInstances !== 'function') {
+      throw new ApprovalValidationError(
+        `EscalationScheduler: adapter must be a storage adapter, got ${String(opts?.adapter)}.`,
+      );
+    }
     this.adapter = opts.adapter;
     this.tenantId = opts.tenantId;
     this.onEscalate = opts.onEscalate;
