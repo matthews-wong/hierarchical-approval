@@ -124,6 +124,8 @@ describe('OutboxNotificationAdapter — notify/enqueue', () => {
   it.each([
     ['missing', undefined, 'undefined'],
     ['a string', 'smtp', 'smtp'],
+    ['null', null, 'null'],
+    ['an object', {}, '[object Object]'],
   ])('rejects a transport that is %s, naming the value', (_label, transport, shown) => {
     // Simulates a JS caller bypassing the type checker.
     const build = (): OutboxNotificationAdapter =>
