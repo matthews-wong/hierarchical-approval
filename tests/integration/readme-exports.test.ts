@@ -33,29 +33,40 @@ interface ReadmeImport {
   readonly typeOnly: boolean;
 }
 
-function readmeImports(): ReadmeImport[] {
-  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+function parseImports(markdown: string): ReadmeImport[] {
   const found: ReadmeImport[] = [];
-  for (const match of readme.matchAll(IMPORT_STATEMENT)) {
-    const names = (match[2] ?? '')
-      .split(',')
-      .map(
-        (part) =>
-          part
-            .trim()
-            .replace(/^type\s+/, '')
-            .split(/\s+as\s+/)[0] ?? '',
-      )
-      .filter((name) => name.length > 0);
-    for (const name of names) {
-      found.push({ subpath: match[3] ?? '', name, typeOnly: match[1] !== undefined });
+  for (const match of markdown.matchAll(IMPORT_STATEMENT)) {
+    const statementTypeOnly = match[1] !== undefined;
+    for (const part of (match[2] ?? '').split(',')) {
+      const specifier = part.trim();
+      const name = specifier.replace(/^type\s+/, '').split(/\s+as\s+/)[0] ?? '';
+      if (name.length === 0) continue;
+      found.push({
+        subpath: match[3] ?? '',
+        name,
+        typeOnly: statementTypeOnly || /^type\s+/.test(specifier),
+      });
     }
   }
   return found;
 }
 
+describe('parseImports', () => {
+  it('tracks the type modifier per specifier, not only per statement', () => {
+    const sample = [
+      "import { type Foo, bar as baz } from 'hierarchical-approval';",
+      "import type { Qux } from 'hierarchical-approval/testing';",
+    ].join('\n');
+    expect(parseImports(sample)).toEqual([
+      { subpath: '', name: 'Foo', typeOnly: true },
+      { subpath: '', name: 'bar', typeOnly: false },
+      { subpath: 'testing', name: 'Qux', typeOnly: true },
+    ]);
+  });
+});
+
 describe('README imports', () => {
-  const imports = readmeImports();
+  const imports = parseImports(readFileSync(join(ROOT, 'README.md'), 'utf8'));
 
   it('scans a meaningful number of documented imports', () => {
     expect(imports.length).toBeGreaterThanOrEqual(MIN_SCANNED_IMPORTS);
