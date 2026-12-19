@@ -6,7 +6,7 @@ const ROOT = join(__dirname, '..', '..');
 const PACKAGE_NAME = 'hierarchical-approval';
 const MIN_SCANNED_IMPORTS = 20;
 
-// Subpath -> source module, mirroring package.json `exports` / tsup `entry`.
+// Subpath -> source module; kept in step with package.json `exports` by the test below.
 const ENTRY_POINTS: Readonly<Record<string, string>> = {
   '': 'src/index.ts',
   'adapters/memory': 'src/adapters/MemoryAdapter.ts',
@@ -51,6 +51,13 @@ function parseImports(markdown: string): ReadmeImport[] {
   return found;
 }
 
+function publishedSubpaths(): string[] {
+  const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
+    exports: Record<string, unknown>;
+  };
+  return Object.keys(manifest.exports).map((key) => key.replace(/^\.\/?/, ''));
+}
+
 describe('parseImports', () => {
   it('tracks the type modifier per specifier, not only per statement', () => {
     const sample = [
@@ -73,8 +80,16 @@ describe('README imports', () => {
   });
 
   it('only imports from subpaths that are published entry points', () => {
-    const unknown = [...new Set(imports.map((i) => i.subpath))].filter((s) => !(s in ENTRY_POINTS));
+    const published = publishedSubpaths();
+    const unknown = [...new Set(imports.map((i) => i.subpath))].filter(
+      (s) => !published.includes(s),
+    );
     expect(unknown).toEqual([]);
+  });
+
+  it('maps every published entry point to a source module', () => {
+    const published = publishedSubpaths();
+    expect(published.filter((s) => !(s in ENTRY_POINTS))).toEqual([]);
   });
 
   it('every documented value import is exported at runtime', async () => {
