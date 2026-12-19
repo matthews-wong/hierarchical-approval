@@ -8,7 +8,11 @@ import {
 } from '../../../src/plugins/resilience/index.js';
 import type { AuthorizationContext } from '../../../src/engine/IAuthorizationPolicy.js';
 import type { OperationContext } from '../../../src/engine/IOperationMiddleware.js';
-import { ApprovalError, ApprovalForbiddenError, ApprovalValidationError } from '../../../src/errors.js';
+import {
+  ApprovalError,
+  ApprovalForbiddenError,
+  ApprovalValidationError,
+} from '../../../src/errors.js';
 import { makeInstance, ManualClock, spyLogger } from './_helpers.js';
 
 /** Context valid for both authorization policies and operation middlewares. */
@@ -61,7 +65,11 @@ describe('RbacAuthorizationPolicy — constructor validation', () => {
       });
 
     expect(build).toThrow(ApprovalValidationError);
-    expect(build).toThrow(new RegExp(`RbacAuthorizationPolicy: roleProvider must be a function, got ${String(roleProvider)}\\.`));
+    expect(build).toThrow(
+      new RegExp(
+        `RbacAuthorizationPolicy: roleProvider must be a function, got ${String(roleProvider)}\\.`,
+      ),
+    );
   });
 
   it('rejects a missing options object', () => {
@@ -328,6 +336,20 @@ describe('CompositeAuthorizationPolicy — constructor validation', () => {
     expect(build).toThrow(ApprovalValidationError);
     expect(build).toThrow(/CompositeAuthorizationPolicy: policies must be an array, got/);
   });
+
+  // JS callers can pass null for either the options object or the policies list.
+  it.each([
+    ['options', null, /got undefined/],
+    ['policies', { policies: null, mode: 'and' }, /got null/],
+  ])('rejects null %s with the received value named', (_label, options, message) => {
+    const build = (): CompositeAuthorizationPolicy =>
+      new CompositeAuthorizationPolicy(
+        options as unknown as ConstructorParameters<typeof CompositeAuthorizationPolicy>[0],
+      );
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(message);
+  });
 });
 
 describe('RateLimitMiddleware — constructor validation', () => {
@@ -515,7 +537,11 @@ describe('RateLimitMiddleware — token bucket', () => {
   it('shares one bucket across actorId-less contexts via the default key fn', () => {
     const clock = new ManualClock(0);
     const mw = new RateLimitMiddleware({ capacity: 1, refillTokensPerSecond: 1, clock });
-    const anonymousCtx: OperationContext = { operation: 'approve', tenantId: 'tenant-1', input: {} };
+    const anonymousCtx: OperationContext = {
+      operation: 'approve',
+      tenantId: 'tenant-1',
+      input: {},
+    };
 
     mw.before(anonymousCtx); // consumes the '<anonymous>:approve' bucket
     expect(() => mw.before(anonymousCtx)).toThrow(/Rate limit exceeded for "<anonymous>:approve"/);

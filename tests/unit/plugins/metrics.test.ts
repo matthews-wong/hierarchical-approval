@@ -137,7 +137,8 @@ describe('InMemoryMetricsAdapter', () => {
 
   it('timing snapshot has statistically correct values', () => {
     const m = new InMemoryMetricsAdapter();
-    for (const v of [10, 20, 30, 40, 50]) m.timing('approval.operation_duration_ms', v, { operation: 'submit' });
+    for (const v of [10, 20, 30, 40, 50])
+      m.timing('approval.operation_duration_ms', v, { operation: 'submit' });
     const snap = m.snapshot();
     const stats = snap.timings['approval.operation_duration_ms{operation="submit"}']!;
     expect(stats.count).toBe(5);
@@ -173,7 +174,8 @@ describe('InMemoryMetricsAdapter', () => {
 
   it('aggregates reflect ALL samples even with a finite reservoir cap', () => {
     const m = new InMemoryMetricsAdapter({ maxSamplesPerSeries: 2 });
-    for (const v of [10, 20, 30, 40]) m.timing('approval.operation_duration_ms', v, { operation: 'op' });
+    for (const v of [10, 20, 30, 40])
+      m.timing('approval.operation_duration_ms', v, { operation: 'op' });
     const s = m.snapshot().timings['approval.operation_duration_ms{operation="op"}']!;
     expect(s.count).toBe(4);
     expect(s.sum).toBe(100);
@@ -193,7 +195,8 @@ describe('InMemoryMetricsAdapter', () => {
 
   it('a non-positive maxSamplesPerSeries falls back to unbounded retention', () => {
     const m = new InMemoryMetricsAdapter({ maxSamplesPerSeries: 0 });
-    for (const v of [10, 20, 30]) m.timing('approval.operation_duration_ms', v, { operation: 'op' });
+    for (const v of [10, 20, 30])
+      m.timing('approval.operation_duration_ms', v, { operation: 'op' });
     // p50 over the full reservoir requires all 3 samples to have been retained,
     // which only happens when the non-positive cap collapsed to Infinity.
     const s = m.snapshot().timings['approval.operation_duration_ms{operation="op"}']!;
@@ -269,7 +272,8 @@ describe('PrometheusMetricsAdapter', () => {
 
   it('+Inf bucket always equals _count', () => {
     const m = new PrometheusMetricsAdapter({ buckets: [1] });
-    for (let i = 0; i < 7; i++) m.timing('approval.operation_duration_ms', 1000, { operation: 'x' });
+    for (let i = 0; i < 7; i++)
+      m.timing('approval.operation_duration_ms', 1000, { operation: 'x' });
     const out = m.scrape();
     expect(out).toContain('le="+Inf"} 7');
     expect(out).toContain('_count{operation="x"} 7');
@@ -336,7 +340,10 @@ describe('PrometheusMetricsAdapter', () => {
     const m = new PrometheusMetricsAdapter({ buckets: [10] });
     m.increment('approval.submitted', { tenantId: 'a' });
     m.timing('approval.operation_duration_ms', 5, { operation: 'b' });
-    const lines = m.scrape().split('\n').filter((l) => l.length > 0);
+    const lines = m
+      .scrape()
+      .split('\n')
+      .filter((l) => l.length > 0);
     for (const line of lines) {
       if (line.startsWith('#')) continue;
       // metric{labels} value  OR  metric value
@@ -356,6 +363,20 @@ describe('CompositeMetricsAdapter — constructor validation', () => {
 
     expect(build).toThrow(ApprovalValidationError);
     expect(build).toThrow(/CompositeMetricsAdapter: children must be an array, got/);
+  });
+
+  // JS callers can pass null for either the options object or the children list.
+  it.each([
+    ['options', null, /got undefined/],
+    ['children', { children: null }, /got null/],
+  ])('rejects null %s with the received value named', (_label, options, message) => {
+    const build = (): CompositeMetricsAdapter =>
+      new CompositeMetricsAdapter(
+        options as unknown as ConstructorParameters<typeof CompositeMetricsAdapter>[0],
+      );
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(message);
   });
 });
 
