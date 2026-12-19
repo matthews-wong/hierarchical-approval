@@ -53,11 +53,15 @@ describe('canonicalize', () => {
   });
 
   it('encodes functions and symbols as null', () => {
-    expect(canonicalize({ f: () => 1, s: Symbol('x'), keep: 2 })).toBe('{"f":null,"keep":2,"s":null}');
+    expect(canonicalize({ f: () => 1, s: Symbol('x'), keep: 2 })).toBe(
+      '{"f":null,"keep":2,"s":null}',
+    );
   });
 
   it('encodes non-finite numbers as null', () => {
-    expect(canonicalize({ a: Infinity, b: NaN, c: -Infinity })).toBe('{"a":null,"b":null,"c":null}');
+    expect(canonicalize({ a: Infinity, b: NaN, c: -Infinity })).toBe(
+      '{"a":null,"b":null,"c":null}',
+    );
   });
 
   it('normalizes signed zero and renders empty containers deterministically', () => {
@@ -196,7 +200,8 @@ describe('HashChainAuditAdapter — verify', () => {
       },
       reader: async (t, i) => store.get(`${t}:${i}`) ?? [],
     });
-    for (const a of ['a', 'b', 'c']) await adapter.append('t', 'i', makeEntry({ actorId: a }), INST);
+    for (const a of ['a', 'b', 'c'])
+      await adapter.append('t', 'i', makeEntry({ actorId: a }), INST);
 
     // Delete the middle record -> remaining seqs are [0, 2]; index 1 has seq 2.
     const chain = store.get('t:i')!;
@@ -217,7 +222,8 @@ describe('HashChainAuditAdapter — verify', () => {
       },
       reader: async (t, i) => store.get(`${t}:${i}`) ?? [],
     });
-    for (const a of ['a', 'b', 'c']) await adapter.append('t', 'i', makeEntry({ actorId: a }), INST);
+    for (const a of ['a', 'b', 'c'])
+      await adapter.append('t', 'i', makeEntry({ actorId: a }), INST);
     const chain = store.get('t:i')!;
     [chain[0], chain[1]] = [chain[1]!, chain[0]!];
 
@@ -286,7 +292,8 @@ describe('HashChainAuditAdapter — tail truncation', () => {
 
   it('detects a dropped last record via the in-process high-water mark', async () => {
     const { adapter, store } = withExternalStore();
-    for (const a of ['a', 'b', 'c']) await adapter.append('t', 'i', makeEntry({ actorId: a }), INST);
+    for (const a of ['a', 'b', 'c'])
+      await adapter.append('t', 'i', makeEntry({ actorId: a }), INST);
 
     // Truncate the tail: drop the last record. The remaining prefix [0,1]
     // re-hashes and re-links perfectly, but the high-water mark expects seq 2.
@@ -299,7 +306,8 @@ describe('HashChainAuditAdapter — tail truncation', () => {
 
   it('detects dropping multiple trailing records', async () => {
     const { adapter, store } = withExternalStore();
-    for (let n = 0; n < 5; n++) await adapter.append('t', 'i', makeEntry({ actorId: `a${n}` }), INST);
+    for (let n = 0; n < 5; n++)
+      await adapter.append('t', 'i', makeEntry({ actorId: `a${n}` }), INST);
 
     store.get('t:i')!.splice(2); // keep [0, 1]; drop 2,3,4
 
@@ -322,7 +330,8 @@ describe('HashChainAuditAdapter — tail truncation', () => {
 
   it('does NOT false-positive an untouched chain against its high-water mark', async () => {
     const { adapter } = withExternalStore();
-    for (const a of ['a', 'b', 'c']) await adapter.append('t', 'i', makeEntry({ actorId: a }), INST);
+    for (const a of ['a', 'b', 'c'])
+      await adapter.append('t', 'i', makeEntry({ actorId: a }), INST);
     expect(await adapter.verify('t', 'i')).toEqual({ ok: true });
   });
 
@@ -337,7 +346,8 @@ describe('HashChainAuditAdapter — tail truncation', () => {
     const reader = async (t: string, i: string) => store.get(`${t}:${i}`) ?? [];
 
     const producer = new HashChainAuditAdapter({ writer, reader });
-    for (const a of ['a', 'b', 'c']) await producer.append('t', 'i', makeEntry({ actorId: a }), INST);
+    for (const a of ['a', 'b', 'c'])
+      await producer.append('t', 'i', makeEntry({ actorId: a }), INST);
 
     // Truncate the tail at the store level.
     store.get('t:i')!.pop(); // now length 2
@@ -353,7 +363,8 @@ describe('HashChainAuditAdapter — tail truncation', () => {
 
   it('expectedLength matching the actual length verifies ok', async () => {
     const { adapter } = withExternalStore();
-    for (const a of ['a', 'b', 'c']) await adapter.append('t', 'i', makeEntry({ actorId: a }), INST);
+    for (const a of ['a', 'b', 'c'])
+      await adapter.append('t', 'i', makeEntry({ actorId: a }), INST);
     expect(await adapter.verify('t', 'i', 3)).toEqual({ ok: true });
   });
 
@@ -395,7 +406,9 @@ describe('HashChainAuditAdapter — concurrency', () => {
   it('Promise.all appends to the same chain produce a contiguous correctly-linked chain', async () => {
     const adapter = new HashChainAuditAdapter();
     await Promise.all(
-      Array.from({ length: 25 }, (_, n) => adapter.append('t', 'i', makeEntry({ actorId: `a${n}` }), INST)),
+      Array.from({ length: 25 }, (_, n) =>
+        adapter.append('t', 'i', makeEntry({ actorId: `a${n}` }), INST),
+      ),
     );
     const chain = await adapter.getChain('t', 'i');
     expect(chain.map((r) => r.seq)).toEqual(Array.from({ length: 25 }, (_, n) => n));
@@ -404,7 +417,8 @@ describe('HashChainAuditAdapter — concurrency', () => {
 
   it('rapid sequential appends stay correctly linked', async () => {
     const adapter = new HashChainAuditAdapter();
-    for (let n = 0; n < 10; n++) await adapter.append('t', 'i', makeEntry({ actorId: `a${n}` }), INST);
+    for (let n = 0; n < 10; n++)
+      await adapter.append('t', 'i', makeEntry({ actorId: `a${n}` }), INST);
     expect(await adapter.verify('t', 'i')).toEqual({ ok: true });
   });
 });
@@ -502,9 +516,7 @@ describe('HashChainAuditAdapter — never throws', () => {
     const cyclic = makeEntry() as unknown as Record<string, unknown>;
     cyclic.newValue = {};
     (cyclic.newValue as Record<string, unknown>).back = cyclic;
-    await expect(
-      adapter.append('t', 'i', cyclic as never, INST),
-    ).resolves.toBeUndefined();
+    await expect(adapter.append('t', 'i', cyclic as never, INST)).resolves.toBeUndefined();
     expect(logger.error).toHaveBeenCalled();
     // Nothing persisted for the circular entry.
     expect(await adapter.getChain('t', 'i')).toHaveLength(0);
@@ -604,8 +616,15 @@ describe('RedactingAuditAdapter', () => {
 
   it('does not mutate the caller original entry (reference + deep equality)', async () => {
     const { inner } = capturingInner();
-    const adapter = new RedactingAuditAdapter({ inner, freeTextFields: ['comment'], fieldPaths: ['newValue.ssn'] });
-    const original = makeEntry({ comment: 'secret note', newValue: { ssn: '123-45-6789', keep: 'ok' } });
+    const adapter = new RedactingAuditAdapter({
+      inner,
+      freeTextFields: ['comment'],
+      fieldPaths: ['newValue.ssn'],
+    });
+    const original = makeEntry({
+      comment: 'secret note',
+      newValue: { ssn: '123-45-6789', keep: 'ok' },
+    });
     const snapshot = structuredClone(original);
     await adapter.append('t', 'i', original, INST);
     expect(original).toEqual(snapshot);
@@ -643,7 +662,12 @@ describe('RedactingAuditAdapter', () => {
   it('an unscoped path applies to BOTH oldValue and newValue', async () => {
     const { inner, seen } = capturingInner();
     const adapter = new RedactingAuditAdapter({ inner, fieldPaths: ['ssn'] });
-    await adapter.append('t', 'i', makeEntry({ oldValue: { ssn: 'A' }, newValue: { ssn: 'B' } }), INST);
+    await adapter.append(
+      't',
+      'i',
+      makeEntry({ oldValue: { ssn: 'A' }, newValue: { ssn: 'B' } }),
+      INST,
+    );
     expect((seen[0]!.entry.oldValue as { ssn: string }).ssn).toBe(DEFAULT_REDACTION_MASK);
     expect((seen[0]!.entry.newValue as { ssn: string }).ssn).toBe(DEFAULT_REDACTION_MASK);
   });
@@ -779,7 +803,10 @@ describe('RedactingAuditAdapter', () => {
     const { inner, seen } = capturingInner();
     const adapter = new RedactingAuditAdapter({ inner, fieldPaths: ['newValue.*'] });
     await adapter.append('t', 'i', makeEntry({ newValue: { ssn: '123', name: 'Jane' } }), INST);
-    expect(seen[0]!.entry.newValue).toEqual({ ssn: DEFAULT_REDACTION_MASK, name: DEFAULT_REDACTION_MASK });
+    expect(seen[0]!.entry.newValue).toEqual({
+      ssn: DEFAULT_REDACTION_MASK,
+      name: DEFAULT_REDACTION_MASK,
+    });
   });
 });
 
@@ -794,6 +821,20 @@ describe('CompositeAuditAdapter — constructor validation', () => {
 
     expect(build).toThrow(ApprovalValidationError);
     expect(build).toThrow(/CompositeAuditAdapter: children must be an array, got/);
+  });
+
+  // JS callers can pass null for either the options object or the children list.
+  it.each([
+    ['options', null, /got undefined/],
+    ['children', { children: null }, /got null/],
+  ])('rejects null %s with the received value named', (_label, options, message) => {
+    const build = (): CompositeAuditAdapter =>
+      new CompositeAuditAdapter(
+        options as unknown as ConstructorParameters<typeof CompositeAuditAdapter>[0],
+      );
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(message);
   });
 });
 

@@ -8,7 +8,10 @@ import {
   type IOutboxStore,
   type OutboxRecord,
 } from '../../../src/plugins/notify/index.js';
-import type { INotificationAdapter, NotificationEvent } from '../../../src/adapters/INotificationAdapter.js';
+import type {
+  INotificationAdapter,
+  NotificationEvent,
+} from '../../../src/adapters/INotificationAdapter.js';
 import { ManualClock, spyLogger } from './_helpers.js';
 
 function makeEvent(over: Partial<NotificationEvent> = {}): NotificationEvent {
@@ -259,7 +262,13 @@ describe('OutboxNotificationAdapter — drain & delivery', () => {
       calls++;
       if (calls < 4) throw new Error('fail');
     });
-    const adapter = new OutboxNotificationAdapter({ transport, clock, maxAttempts: 5, baseDelayMs: 10, backoffFactor: 1 });
+    const adapter = new OutboxNotificationAdapter({
+      transport,
+      clock,
+      maxAttempts: 5,
+      baseDelayMs: 10,
+      backoffFactor: 1,
+    });
     await adapter.notify(makeEvent());
     // backoffFactor 1 => every retry waits 10ms.
     for (let t = 0; t <= 40; t += 10) {
@@ -276,7 +285,13 @@ describe('OutboxNotificationAdapter — drain & delivery', () => {
     const transport = vi.fn(async () => {
       throw new Error('always');
     });
-    const adapter = new OutboxNotificationAdapter({ transport, clock, maxAttempts: 3, baseDelayMs: 10, backoffFactor: 1 });
+    const adapter = new OutboxNotificationAdapter({
+      transport,
+      clock,
+      maxAttempts: 3,
+      baseDelayMs: 10,
+      backoffFactor: 1,
+    });
     await adapter.notify(makeEvent());
     for (let t = 0; t <= 30; t += 10) {
       clock.set(t);
@@ -336,7 +351,12 @@ describe('OutboxNotificationAdapter — drain & delivery', () => {
       calls++;
       if (calls === 1) throw new Error('fail');
     });
-    const adapter = new OutboxNotificationAdapter({ transport, clock, maxAttempts: 3, baseDelayMs: 1000 });
+    const adapter = new OutboxNotificationAdapter({
+      transport,
+      clock,
+      maxAttempts: 3,
+      baseDelayMs: 1000,
+    });
     await adapter.notify(makeEvent());
     await adapter.drain(); // fail -> retry @1000
     // Clock not advanced: nothing delivered prematurely.
@@ -383,7 +403,10 @@ describe('OutboxNotificationAdapter — drain & delivery', () => {
   });
 
   it('drain on an empty outbox returns 0 and does not throw', async () => {
-    const adapter = new OutboxNotificationAdapter({ transport: () => {}, clock: new ManualClock(0) });
+    const adapter = new OutboxNotificationAdapter({
+      transport: () => {},
+      clock: new ManualClock(0),
+    });
     expect(await adapter.drain()).toBe(0);
   });
 
@@ -525,7 +548,12 @@ describe('OutboxNotificationAdapter — drain & delivery', () => {
       pending: async () => [],
       deadLettered: async () => [],
     };
-    const adapter = new OutboxNotificationAdapter({ transport: () => {}, store, logger, clock: new ManualClock(0) });
+    const adapter = new OutboxNotificationAdapter({
+      transport: () => {},
+      store,
+      logger,
+      clock: new ManualClock(0),
+    });
     expect(await adapter.drain()).toBe(0);
     expect(logger.error).toHaveBeenCalled();
   });
@@ -591,11 +619,18 @@ describe('OutboxNotificationAdapter — drain & delivery', () => {
     const transport = vi.fn(async () => {
       throw new Error('transport down');
     });
-    const adapter = new OutboxNotificationAdapter({ transport, store, clock: new ManualClock(0), logger });
+    const adapter = new OutboxNotificationAdapter({
+      transport,
+      store,
+      clock: new ManualClock(0),
+      logger,
+    });
 
     expect(await adapter.drain()).toBe(0);
     expect(logger.warn).toHaveBeenCalledOnce();
-    expect(update).toHaveBeenCalledWith(expect.objectContaining({ id: 'r1', lastError: 'transport down' }));
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'r1', lastError: 'transport down' }),
+    );
   });
 
   it('counts a delivery as delivered even when store.remove fails (at-least-once)', async () => {
@@ -721,6 +756,20 @@ describe('CompositeNotificationAdapter — constructor validation', () => {
 
     expect(build).toThrow(ApprovalValidationError);
     expect(build).toThrow(/CompositeNotificationAdapter: children must be an array, got/);
+  });
+
+  // JS callers can pass null for either the options object or the children list.
+  it.each([
+    ['options', null, /got undefined/],
+    ['children', { children: null }, /got null/],
+  ])('rejects null %s with the received value named', (_label, options, message) => {
+    const build = (): CompositeNotificationAdapter =>
+      new CompositeNotificationAdapter(
+        options as unknown as ConstructorParameters<typeof CompositeNotificationAdapter>[0],
+      );
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(message);
   });
 });
 
@@ -905,7 +954,19 @@ describe('TemplatedNotificationAdapter', () => {
       unknownPlaceholderToken: 'N/A',
       templates: { 'approval:cancelled': { subject: 'reason={comment}', body: '' } },
     });
-    await adapter.notify(makeEvent({ type: 'approval:cancelled', payload: { instanceId: 'x', documentId: 'd', documentType: 't', timestamp: new Date(), cancelledBy: 'u', reason: 'r' } as NotificationEvent['payload'] }));
+    await adapter.notify(
+      makeEvent({
+        type: 'approval:cancelled',
+        payload: {
+          instanceId: 'x',
+          documentId: 'd',
+          documentType: 't',
+          timestamp: new Date(),
+          cancelledBy: 'u',
+          reason: 'r',
+        } as NotificationEvent['payload'],
+      }),
+    );
     expect(sent[0]!.subject).toBe('reason=N/A');
   });
 
@@ -1075,7 +1136,14 @@ describe('TemplatedNotificationAdapter', () => {
     await adapter.notify(
       makeEvent({
         type: 'approval:cancelled',
-        payload: { instanceId: 'i', documentId: 'd', documentType: 't', timestamp: new Date(), cancelledBy: 'u', reason: 'r' } as NotificationEvent['payload'],
+        payload: {
+          instanceId: 'i',
+          documentId: 'd',
+          documentType: 't',
+          timestamp: new Date(),
+          cancelledBy: 'u',
+          reason: 'r',
+        } as NotificationEvent['payload'],
       }),
     );
     expect(sent[0]!.body).toBe('c=');
@@ -1141,7 +1209,9 @@ describe('TemplatedNotificationAdapter', () => {
     });
     // Bypasses the type system: a plain-JS caller could still hand the
     // adapter an event missing `payload` entirely, not just a missing field.
-    await adapter.notify(makeEvent({ payload: undefined as unknown as NotificationEvent['payload'] }));
+    await adapter.notify(
+      makeEvent({ payload: undefined as unknown as NotificationEvent['payload'] }),
+    );
     expect(sent[0]!.body).toBe('c=');
   });
 });
