@@ -137,6 +137,19 @@ const REQUIRED_ADAPTER_METHODS = [
   'getIdempotentInstance',
   'appendAuditEntry',
 ] as const satisfies readonly (keyof IStorageAdapter)[];
+
+type RequiredKeys<T> = {
+  [K in keyof T]-?: object extends Pick<T, K> ? never : K;
+}[keyof T];
+type MissingAdapterMethods = Exclude<
+  RequiredKeys<IStorageAdapter>,
+  (typeof REQUIRED_ADAPTER_METHODS)[number]
+>;
+// Type-only: a required method added to IStorageAdapter but not listed above makes this a compile error.
+const _allRequiredMethodsListed: [MissingAdapterMethods] extends [never]
+  ? true
+  : MissingAdapterMethods = true;
+void _allRequiredMethodsListed;
 const DEFAULT_BASE_DELAY_MS = 50;
 const TERMINAL_STATUSES = new Set<ApprovalInstance['status']>([
   'approved',
