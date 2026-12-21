@@ -18,6 +18,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `RedactingAuditAdapter` (`inner`), `WebhookNotificationAdapter` (`url`) and `EscalationScheduler`
   (`adapter`) now throw an `ApprovalValidationError` at construction when that option is missing or
   invalid, instead of a bare `TypeError` or a failure on first use.
+- `WebhookNotificationAdapter` now rejects a `url` that is not an absolute URL (for example
+  whitespace or a missing scheme) at construction, instead of failing on every delivery.
 - `WebhookNotificationAdapter.notify()` no longer rejects when the configured logger throws while
   reporting a failed delivery.
 - `RedactingAuditAdapter.append()` still forwards the original entry when the configured logger throws
