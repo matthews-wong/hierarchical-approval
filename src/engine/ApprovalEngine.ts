@@ -138,18 +138,22 @@ const REQUIRED_ADAPTER_METHODS = [
   'appendAuditEntry',
 ] as const satisfies readonly (keyof IStorageAdapter)[];
 
-type RequiredKeys<T> = {
-  [K in keyof T]-?: object extends Pick<T, K> ? never : K;
+/** Keys of `T` that are required methods; optional methods are not checked against the runtime list. */
+type RequiredMethodKeys<T> = {
+  [K in keyof T]-?: object extends Pick<T, K>
+    ? never
+    : T[K] extends (...args: never[]) => unknown
+      ? K
+      : never;
 }[keyof T];
 type MissingAdapterMethods = Exclude<
-  RequiredKeys<IStorageAdapter>,
+  RequiredMethodKeys<IStorageAdapter>,
   (typeof REQUIRED_ADAPTER_METHODS)[number]
 >;
-// Type-only: a required method added to IStorageAdapter but not listed above makes this a compile error.
-const _allRequiredMethodsListed: [MissingAdapterMethods] extends [never]
-  ? true
-  : MissingAdapterMethods = true;
-void _allRequiredMethodsListed;
+type AssertNoneMissing<T extends never> = T;
+// Type-only: a required method added to IStorageAdapter but not listed above fails here, and nothing is emitted.
+type _RequiredAdapterMethodsListed = AssertNoneMissing<MissingAdapterMethods>;
+
 const DEFAULT_BASE_DELAY_MS = 50;
 const TERMINAL_STATUSES = new Set<ApprovalInstance['status']>([
   'approved',
