@@ -105,6 +105,17 @@ describe('WebhookNotificationAdapter — constructor validation', () => {
     expect(build).toThrow(ApprovalValidationError);
     expect(build).toThrow(`WebhookNotificationAdapter: url must be a non-empty string, got ${shown}.`);
   });
+
+  it.each([
+    ['whitespace only', '   '],
+    ['not a URL', 'not a url'],
+    ['missing a scheme', 'hooks.example.com/approvals'],
+  ])('rejects a url that is %s, naming the value', (_label, url) => {
+    const build = (): WebhookNotificationAdapter => new WebhookNotificationAdapter({ url });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(`WebhookNotificationAdapter: url must be an absolute URL, got "${url}".`);
+  });
 });
 
 describe('WebhookNotificationAdapter — signing', () => {

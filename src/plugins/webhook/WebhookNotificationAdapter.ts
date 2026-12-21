@@ -173,12 +173,18 @@ export class WebhookNotificationAdapter implements INotificationAdapter {
   private readonly random: () => number;
 
   /**
-   * @throws {@link ApprovalValidationError} if `options.url` is not a non-empty string.
+   * @throws {@link ApprovalValidationError} if `options.url` is not a non-empty string or not an
+   *   absolute URL.
    */
   constructor(options: WebhookNotificationAdapterOptions) {
     if (typeof options?.url !== 'string' || options.url === '') {
       throw new ApprovalValidationError(
         `WebhookNotificationAdapter: url must be a non-empty string, got ${String(options?.url)}.`,
+      );
+    }
+    if (!URL.canParse(options.url)) {
+      throw new ApprovalValidationError(
+        `WebhookNotificationAdapter: url must be an absolute URL, got "${options.url}".`,
       );
     }
     this.url = options.url;
