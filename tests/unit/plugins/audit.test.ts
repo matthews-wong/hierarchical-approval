@@ -836,6 +836,15 @@ describe('CompositeAuditAdapter — constructor validation', () => {
     expect(build).toThrow(ApprovalValidationError);
     expect(build).toThrow(message);
   });
+
+  it('still reports omitted options as undefined', () => {
+    const build = (): CompositeAuditAdapter =>
+      new CompositeAuditAdapter(
+        undefined as unknown as ConstructorParameters<typeof CompositeAuditAdapter>[0],
+      );
+
+    expect(build).toThrow(/got undefined/);
+  });
 });
 
 describe('CompositeAuditAdapter', () => {
