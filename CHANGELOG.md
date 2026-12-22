@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The four `Composite*` constructors now report a `null` options object as `got null` instead of
+  `got undefined`.
 - `new ApprovalEngine()` now throws an `ApprovalValidationError` naming the `adapter` option when it is
   omitted, instead of failing later with a bare `TypeError`.
 - `new ApprovalEngine()` now also throws an `ApprovalValidationError` listing any required
