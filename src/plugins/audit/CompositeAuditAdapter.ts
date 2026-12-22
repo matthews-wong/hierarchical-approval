@@ -59,7 +59,7 @@ export class CompositeAuditAdapter implements IAuditAdapter {
   constructor(options: CompositeAuditAdapterOptions) {
     if (!Array.isArray(options?.children)) {
       throw new ApprovalValidationError(
-        `CompositeAuditAdapter: children must be an array, got ${String(options?.children)}.`,
+        `CompositeAuditAdapter: children must be an array, got ${String(options === null ? options : options?.children)}.`,
       );
     }
     this.logger = options.logger ?? noopLogger;
