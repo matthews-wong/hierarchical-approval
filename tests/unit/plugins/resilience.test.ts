@@ -350,6 +350,15 @@ describe('CompositeAuthorizationPolicy — constructor validation', () => {
     expect(build).toThrow(ApprovalValidationError);
     expect(build).toThrow(message);
   });
+
+  it('still reports omitted options as undefined', () => {
+    const build = (): CompositeAuthorizationPolicy =>
+      new CompositeAuthorizationPolicy(
+        undefined as unknown as ConstructorParameters<typeof CompositeAuthorizationPolicy>[0],
+      );
+
+    expect(build).toThrow(/got undefined/);
+  });
 });
 
 describe('RateLimitMiddleware — constructor validation', () => {

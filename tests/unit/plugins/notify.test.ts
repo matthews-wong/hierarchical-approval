@@ -773,6 +773,15 @@ describe('CompositeNotificationAdapter — constructor validation', () => {
     expect(build).toThrow(ApprovalValidationError);
     expect(build).toThrow(message);
   });
+
+  it('still reports omitted options as undefined', () => {
+    const build = (): CompositeNotificationAdapter =>
+      new CompositeNotificationAdapter(
+        undefined as unknown as ConstructorParameters<typeof CompositeNotificationAdapter>[0],
+      );
+
+    expect(build).toThrow(/got undefined/);
+  });
 });
 
 describe('CompositeNotificationAdapter', () => {
