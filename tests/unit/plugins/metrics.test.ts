@@ -367,7 +367,7 @@ describe('CompositeMetricsAdapter — constructor validation', () => {
 
   // JS callers can pass null for either the options object or the children list.
   it.each([
-    ['options', null, /got undefined/],
+    ['options', null, /got null/],
     ['children', { children: null }, /got null/],
   ])('rejects null %s with the received value named', (_label, options, message) => {
     const build = (): CompositeMetricsAdapter =>
