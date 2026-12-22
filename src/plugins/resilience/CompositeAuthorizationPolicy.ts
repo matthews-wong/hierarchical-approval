@@ -47,7 +47,7 @@ export class CompositeAuthorizationPolicy implements IAuthorizationPolicy {
   constructor(options: CompositeAuthorizationPolicyOptions) {
     if (!Array.isArray(options?.policies)) {
       throw new ApprovalValidationError(
-        `CompositeAuthorizationPolicy: policies must be an array, got ${String(options?.policies)}.`,
+        `CompositeAuthorizationPolicy: policies must be an array, got ${String(options === null ? options : options?.policies)}.`,
       );
     }
     this.policies = [...options.policies];
