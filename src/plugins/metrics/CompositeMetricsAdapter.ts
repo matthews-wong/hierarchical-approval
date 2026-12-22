@@ -47,7 +47,7 @@ export class CompositeMetricsAdapter implements IMetricsAdapter {
   constructor(config: CompositeMetricsAdapterConfig) {
     if (!Array.isArray(config?.children)) {
       throw new ApprovalValidationError(
-        `CompositeMetricsAdapter: children must be an array, got ${String(config?.children)}.`,
+        `CompositeMetricsAdapter: children must be an array, got ${String(config === null ? config : config?.children)}.`,
       );
     }
     this.children = [...config.children];
