@@ -58,7 +58,7 @@ export class CompositeNotificationAdapter implements INotificationAdapter {
   constructor(options: CompositeNotificationAdapterOptions) {
     if (!Array.isArray(options?.children)) {
       throw new ApprovalValidationError(
-        `CompositeNotificationAdapter: children must be an array, got ${String(options?.children)}.`,
+        `CompositeNotificationAdapter: children must be an array, got ${String(options === null ? options : options?.children)}.`,
       );
     }
     this.children = options.children.map((child, i) =>
