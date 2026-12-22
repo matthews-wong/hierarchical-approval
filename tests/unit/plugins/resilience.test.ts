@@ -339,7 +339,7 @@ describe('CompositeAuthorizationPolicy — constructor validation', () => {
 
   // JS callers can pass null for either the options object or the policies list.
   it.each([
-    ['options', null, /got undefined/],
+    ['options', null, /got null/],
     ['policies', { policies: null, mode: 'and' }, /got null/],
   ])('rejects null %s with the received value named', (_label, options, message) => {
     const build = (): CompositeAuthorizationPolicy =>
