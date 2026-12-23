@@ -151,12 +151,12 @@ export class RedactingAuditAdapter implements IAuditAdapter {
   private readonly logger: Logger;
 
   /**
-   * @throws {@link ApprovalValidationError} if `options.inner` has no `append` method.
+   * @throws {@link ApprovalValidationError} if `options.inner` is missing required IAuditAdapter methods.
    */
   constructor(options: RedactingAuditAdapterOptions) {
     if (typeof options?.inner?.append !== 'function') {
       throw new ApprovalValidationError(
-        `RedactingAuditAdapter: inner must be an audit adapter, got ${String(options?.inner)}.`,
+        'RedactingAuditAdapter: `inner` is missing required IAuditAdapter methods: append',
       );
     }
     this.inner = options.inner;
