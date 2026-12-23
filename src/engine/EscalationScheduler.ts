@@ -70,12 +70,12 @@ export class EscalationScheduler {
   private readonly clock: Clock;
 
   /**
-   * @throws {@link ApprovalValidationError} if `opts.adapter` lacks `getOverdueInstances`.
+   * @throws {@link ApprovalValidationError} if `opts.adapter` is missing required IStorageAdapter methods.
    */
   constructor(opts: EscalationSchedulerOpts) {
     if (typeof opts?.adapter?.getOverdueInstances !== 'function') {
       throw new ApprovalValidationError(
-        `EscalationScheduler: adapter must be a storage adapter, got ${String(opts?.adapter)}.`,
+        'EscalationScheduler: `adapter` is missing required IStorageAdapter methods: getOverdueInstances',
       );
     }
     this.adapter = opts.adapter;
