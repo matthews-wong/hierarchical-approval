@@ -53,6 +53,18 @@ describe('ApprovalEngine construction', () => {
     expect(construct).toThrow(/missing required IStorageAdapter methods: getTemplate$/);
   });
 
+  it('names two non-function members when both are present but not callable', () => {
+    const adapter = new MemoryAdapter();
+    const broken = Object.create(adapter, {
+      getTemplate: { value: null },
+      saveTemplate: { value: {} },
+    });
+    const construct = () => new ApprovalEngine({ adapter: broken as never });
+    expect(construct).toThrow(ApprovalValidationError);
+    expect(construct).toThrow(/getTemplate/);
+    expect(construct).toThrow(/saveTemplate/);
+  });
+
   it('constructs with only an adapter and starts with no templates', async () => {
     const engine = new ApprovalEngine({ adapter: new MemoryAdapter() });
     try {
