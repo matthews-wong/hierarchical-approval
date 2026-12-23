@@ -42,9 +42,13 @@ describe('ApprovalEngine construction', () => {
     expect(construct).toThrow(/missing required IStorageAdapter methods: countInstances$/);
   });
 
-  it('treats a present but non-function member as missing', () => {
+  it.each([
+    ['a string', 'x'],
+    ['null', null],
+    ['an empty object', {}],
+  ])('treats a present but non-function member (%s) as missing', (_label, value) => {
     const adapter = new MemoryAdapter();
-    const broken = Object.create(adapter, { getTemplate: { value: 'x' } });
+    const broken = Object.create(adapter, { getTemplate: { value } });
     const construct = () => new ApprovalEngine({ adapter: broken as never });
     expect(construct).toThrow(/missing required IStorageAdapter methods: getTemplate$/);
   });

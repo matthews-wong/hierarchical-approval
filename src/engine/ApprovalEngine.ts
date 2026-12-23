@@ -153,6 +153,9 @@ type MissingAdapterMethods = Exclude<
 type AssertNoneMissing<T extends never> = T;
 // Type-only: a required method added to IStorageAdapter but not listed above fails here, and nothing is emitted.
 type _RequiredAdapterMethodsListed = AssertNoneMissing<MissingAdapterMethods>;
+// Proves the guard rejects non-never types; remove this and tsc will warn "unused @ts-expect-error".
+// @ts-expect-error -- AssertNoneMissing must reject a non-never argument
+type _AssertGuardRejectsNonNever = AssertNoneMissing<'hypotheticalMissing'>;
 
 const DEFAULT_BASE_DELAY_MS = 50;
 const TERMINAL_STATUSES = new Set<ApprovalInstance['status']>([
