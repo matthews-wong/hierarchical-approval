@@ -321,16 +321,18 @@ describe('EscalationScheduler — reminders', () => {
 
 describe('EscalationScheduler — error paths', () => {
   it.each([
-    ['missing', undefined, 'undefined'],
-    ['a string', 'memory', 'memory'],
-    ['an object without getOverdueInstances', {}, '[object Object]'],
-  ])('rejects an adapter that is %s, naming the value', (_label, adapter, shown) => {
+    ['missing', undefined],
+    ['a string', 'memory'],
+    ['an object without getOverdueInstances', {}],
+  ])('rejects an adapter that is %s, naming the missing method', (_label, adapter) => {
     // Simulates a JS caller bypassing the type checker.
     const build = (): EscalationScheduler =>
       new EscalationScheduler({ adapter: adapter as unknown as IStorageAdapter, tenantId: 't1' });
 
     expect(build).toThrow(ApprovalValidationError);
-    expect(build).toThrow(`EscalationScheduler: adapter must be a storage adapter, got ${shown}.`);
+    expect(build).toThrow(
+      'EscalationScheduler: `adapter` is missing required IStorageAdapter methods: getOverdueInstances',
+    );
   });
 
   it('logs a throwing onSlaBreach and still escalates', async () => {
