@@ -7,6 +7,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `CompositeAuditAdapter`, `CompositeMetricsAdapter`, `CompositeNotificationAdapter` and
+  `CompositeAuthorizationPolicy` now throw an `ApprovalValidationError` when any element of the
+  `children` / `policies` array is `null` or a primitive, naming the index and offending value,
+  instead of failing later with a `TypeError` at fan-out time.
 - The four `Composite*` constructors now report a `null` options object as `got null` instead of
   `got undefined`.
 - `new ApprovalEngine()` now throws an `ApprovalValidationError` naming the `adapter` option when it is
