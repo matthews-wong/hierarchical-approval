@@ -53,13 +53,21 @@ export class CompositeNotificationAdapter implements INotificationAdapter {
   private readonly logger: Logger;
 
   /**
-   * @throws {@link ApprovalValidationError} if `options.children` is not an array.
+   * @throws {@link ApprovalValidationError} if `options.children` is not an array or contains a non-object element.
    */
   constructor(options: CompositeNotificationAdapterOptions) {
     if (!Array.isArray(options?.children)) {
       throw new ApprovalValidationError(
         `CompositeNotificationAdapter: children must be an array, got ${String(options === null ? options : options?.children)}.`,
       );
+    }
+    for (let i = 0; i < options.children.length; i++) {
+      const child = options.children[i];
+      if (child === null || child === undefined || typeof child !== 'object') {
+        throw new ApprovalValidationError(
+          `CompositeNotificationAdapter: children[${i}] must be a non-null object, got ${String(child)}.`,
+        );
+      }
     }
     this.children = options.children.map((child, i) =>
       isNamed(child) ? child : { name: `child[${i}]`, adapter: child },
