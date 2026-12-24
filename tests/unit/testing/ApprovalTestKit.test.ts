@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { ApprovalTestKit } from '../../../src/testing/ApprovalTestKit.js';
 import { MemoryAdapter } from '../../../src/adapters/MemoryAdapter.js';
 import { ApprovalValidationError } from '../../../src/errors.js';
+import type { ApprovalInstance } from '../../../src/types/index.js';
 
 describe('ApprovalTestKit.create', () => {
   it('reuses a caller-supplied MemoryAdapter instead of creating a new one', async () => {
@@ -97,6 +98,51 @@ describe('ApprovalTestKit.fullyApprove', () => {
     const done = await ApprovalTestKit.fullyApprove(engine, instance.id, { 1: 'u1', 2: 'u2' });
 
     expect(done.status).toBe('approved');
+    await engine.shutdown();
+  });
+
+  it('returns immediately when the instance is pending but has no open levels', async () => {
+    // Defensive guard: status is 'pending' but every level is already 'approved'.
+    // This state cannot occur in normal engine operation but fullyApprove must not
+    // loop forever if the adapter holds such an instance.
+    const adapter = new MemoryAdapter();
+    const { engine } = ApprovalTestKit.create({ adapter, tenantId: 't1' });
+
+    const stub: ApprovalInstance = {
+      id: 'i-stuck',
+      tenantId: 't1',
+      templateId: 'tpl-1',
+      templateName: 'T',
+      documentId: 'D1',
+      documentType: 'doc',
+      submittedBy: 'sub',
+      status: 'pending',
+      currentLevel: 1,
+      openLevels: [],
+      version: 1,
+      levels: [
+        {
+          level: 1,
+          name: 'L1',
+          mode: 'any',
+          approverConfigs: [],
+          approverIds: ['u1'],
+          approvedBy: ['u1'],
+          rejectedBy: [],
+          status: 'approved',
+        },
+      ],
+      auditLog: [],
+      data: {},
+      metadata: {},
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    await adapter.saveInstance(stub);
+
+    const result = await ApprovalTestKit.fullyApprove(engine, 'i-stuck', {});
+
+    expect(result.status).toBe('pending');
     await engine.shutdown();
   });
 });
