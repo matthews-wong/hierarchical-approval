@@ -359,6 +359,21 @@ describe('CompositeAuthorizationPolicy — constructor validation', () => {
 
     expect(build).toThrow(/got undefined/);
   });
+
+  it.each([
+    ['null', null],
+    ['a string', 'x'],
+    ['a number', 42],
+  ])('rejects a %s element in policies, naming the index and value', (_label, element) => {
+    const build = (): CompositeAuthorizationPolicy =>
+      new CompositeAuthorizationPolicy({
+        policies: [element] as unknown as ConstructorParameters<typeof CompositeAuthorizationPolicy>[0]['policies'],
+        mode: 'and',
+      });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(/CompositeAuthorizationPolicy: policies\[0\] must be a non-null object, got/);
+  });
 });
 
 describe('RateLimitMiddleware — constructor validation', () => {

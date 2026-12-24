@@ -42,13 +42,21 @@ export class CompositeAuthorizationPolicy implements IAuthorizationPolicy {
   private readonly mode: CompositeMode;
 
   /**
-   * @throws {@link ApprovalValidationError} if `options.policies` is not an array.
+   * @throws {@link ApprovalValidationError} if `options.policies` is not an array or contains a non-object element.
    */
   constructor(options: CompositeAuthorizationPolicyOptions) {
     if (!Array.isArray(options?.policies)) {
       throw new ApprovalValidationError(
         `CompositeAuthorizationPolicy: policies must be an array, got ${String(options === null ? options : options?.policies)}.`,
       );
+    }
+    for (let i = 0; i < options.policies.length; i++) {
+      const policy = options.policies[i];
+      if (policy === null || policy === undefined || typeof policy !== 'object') {
+        throw new ApprovalValidationError(
+          `CompositeAuthorizationPolicy: policies[${i}] must be a non-null object, got ${String(policy)}.`,
+        );
+      }
     }
     this.policies = [...options.policies];
     this.mode = options.mode;
