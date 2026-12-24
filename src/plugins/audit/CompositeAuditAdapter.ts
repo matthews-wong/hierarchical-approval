@@ -54,13 +54,21 @@ export class CompositeAuditAdapter implements IAuditAdapter {
   private readonly logger: Logger;
 
   /**
-   * @throws {@link ApprovalValidationError} if `options.children` is not an array.
+   * @throws {@link ApprovalValidationError} if `options.children` is not an array or contains a non-object element.
    */
   constructor(options: CompositeAuditAdapterOptions) {
     if (!Array.isArray(options?.children)) {
       throw new ApprovalValidationError(
         `CompositeAuditAdapter: children must be an array, got ${String(options === null ? options : options?.children)}.`,
       );
+    }
+    for (let i = 0; i < options.children.length; i++) {
+      const child = options.children[i];
+      if (child === null || child === undefined || typeof child !== 'object') {
+        throw new ApprovalValidationError(
+          `CompositeAuditAdapter: children[${i}] must be a non-null object, got ${String(child)}.`,
+        );
+      }
     }
     this.logger = options.logger ?? noopLogger;
     this.children = options.children.map(normalize);
