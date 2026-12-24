@@ -847,6 +847,20 @@ describe('CompositeAuditAdapter — constructor validation', () => {
 
     expect(build).toThrow(/got undefined/);
   });
+
+  it.each([
+    ['null', null],
+    ['a string', 'x'],
+    ['a number', 42],
+  ])('rejects a %s element in children, naming the index and value', (_label, element) => {
+    const build = (): CompositeAuditAdapter =>
+      new CompositeAuditAdapter({
+        children: [element] as unknown as ConstructorParameters<typeof CompositeAuditAdapter>[0]['children'],
+      });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(/CompositeAuditAdapter: children\[0\] must be a non-null object, got/);
+  });
 });
 
 describe('CompositeAuditAdapter', () => {
