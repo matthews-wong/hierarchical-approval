@@ -387,6 +387,20 @@ describe('CompositeMetricsAdapter — constructor validation', () => {
 
     expect(build).toThrow(/got undefined/);
   });
+
+  it.each([
+    ['null', null],
+    ['a string', 'x'],
+    ['a number', 42],
+  ])('rejects a %s element in children, naming the index and value', (_label, element) => {
+    const build = (): CompositeMetricsAdapter =>
+      new CompositeMetricsAdapter({
+        children: [element] as unknown as ConstructorParameters<typeof CompositeMetricsAdapter>[0]['children'],
+      });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(/CompositeMetricsAdapter: children\[0\] must be a non-null object, got/);
+  });
 });
 
 describe('CompositeMetricsAdapter', () => {

@@ -42,13 +42,21 @@ export class CompositeMetricsAdapter implements IMetricsAdapter {
 
   /**
    * @param config - The child adapters and optional logger.
-   * @throws {@link ApprovalValidationError} if `config.children` is not an array.
+   * @throws {@link ApprovalValidationError} if `config.children` is not an array or contains a non-object element.
    */
   constructor(config: CompositeMetricsAdapterConfig) {
     if (!Array.isArray(config?.children)) {
       throw new ApprovalValidationError(
         `CompositeMetricsAdapter: children must be an array, got ${String(config === null ? config : config?.children)}.`,
       );
+    }
+    for (let i = 0; i < config.children.length; i++) {
+      const child = config.children[i];
+      if (child === null || child === undefined || typeof child !== 'object') {
+        throw new ApprovalValidationError(
+          `CompositeMetricsAdapter: children[${i}] must be a non-null object, got ${String(child)}.`,
+        );
+      }
     }
     this.children = [...config.children];
     this.logger = config.logger ?? noopLogger;
