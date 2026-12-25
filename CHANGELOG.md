@@ -5,6 +5,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The minimum supported Node.js version is now **20**; `package.json` now declares
+  `"engines": { "node": ">=20" }`. Node 20, 22 and 24 are tested in CI.
+
 ### Fixed
 
 - `CompositeAuditAdapter`, `CompositeMetricsAdapter`, `CompositeNotificationAdapter` and
