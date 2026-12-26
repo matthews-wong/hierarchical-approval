@@ -12,15 +12,20 @@ const exampleNames = readdirSync(EXAMPLES_DIR, { withFileTypes: true })
   .map((entry) => entry.name);
 
 describe('examples', () => {
+  let savedExitCode: NodeJS.Process['exitCode'];
+
   beforeEach(() => {
+    savedExitCode = process.exitCode;
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
+    process.exitCode = savedExitCode;
     vi.restoreAllMocks();
   });
 
   it('lists exactly the shipped examples in the examples README', () => {
+    expect(exampleNames.length).toBeGreaterThan(0);
     const readme = readFileSync(join(EXAMPLES_DIR, 'README.md'), 'utf8');
     const documented = [...readme.matchAll(README_ROW)].map((match) => match[1]);
     expect([...exampleNames].sort()).toEqual(documented.sort());
