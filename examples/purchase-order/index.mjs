@@ -72,7 +72,7 @@ const po1 = await engine.submit({
   data: { amount: 4_000, vendor: 'Acme Corp' },
 });
 await engine.approve(po1.id, { approverId: 'manager_alice', comment: 'Budget available' });
-await engine.approve(po1.id, { approverId: 'finance_bob' });
+const po1Final = await engine.approve(po1.id, { approverId: 'finance_bob' });
 
 console.log('\n──── PO-002: $15,000 (3-level with CFO condition) ────');
 const po2 = await engine.submit({
@@ -86,7 +86,7 @@ await engine.approve(po2.id, { approverId: 'manager_alice' });
 // Finance delegates to a colleague before approving
 await engine.delegate(po2.id, { fromApprover: 'finance_bob', toApprover: 'finance_charlie', reason: 'On leave' });
 await engine.approve(po2.id, { approverId: 'finance_charlie' });
-await engine.approve(po2.id, { approverId: 'cfo_carol', comment: 'Strategic spend approved' });
+const po2Final = await engine.approve(po2.id, { approverId: 'cfo_carol', comment: 'Strategic spend approved' });
 
 console.log('\n──── PO-003: $8,000 (rejected by manager) ────');
 const po3 = await engine.submit({
@@ -96,10 +96,17 @@ const po3 = await engine.submit({
   submittedBy: 'employee_mike',
   data: { amount: 8_000, vendor: 'Vendor X' },
 });
-await engine.reject(po3.id, { approverId: 'manager_alice', reason: 'Not in this quarter budget' });
+const po3Final = await engine.reject(po3.id, { approverId: 'manager_alice', reason: 'Not in this quarter budget' });
 
 console.log('\n──── Pending approvals for finance_bob ────');
 const pending = await engine.getPendingFor('finance_bob');
 console.log(`finance_bob has ${pending.total} pending approval(s)`);
 
 engine.shutdown();
+
+export const result = {
+  po1Status: po1Final.status,
+  po2Status: po2Final.status,
+  po3Status: po3Final.status,
+  pendingTotal: pending.total,
+};
