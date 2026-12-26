@@ -11,6 +11,19 @@ const exampleNames = readdirSync(EXAMPLES_DIR, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
+type Mod = Record<string, unknown>;
+
+/** Per-example assertions against named exports. Added as examples gain exports. */
+const EXAMPLE_ASSERTIONS: Partial<Record<string, (mod: Mod) => void>> = {
+  'purchase-order': (mod) => {
+    const r = mod['result'] as { po1Status: string; po2Status: string; po3Status: string; pendingTotal: number };
+    expect(r.po1Status).toBe('approved');
+    expect(r.po2Status).toBe('approved');
+    expect(r.po3Status).toBe('rejected');
+    expect(r.pendingTotal).toBe(0);
+  },
+};
+
 describe('examples', () => {
   let savedExitCode: NodeJS.Process['exitCode'];
 
@@ -37,9 +50,11 @@ describe('examples', () => {
     '%s runs to completion',
     async (name) => {
       const entry = pathToFileURL(join(EXAMPLES_DIR, name, 'index.mjs')).href;
-      await expect(import(/* @vite-ignore */ entry)).resolves.toBeDefined();
+      const mod = (await import(/* @vite-ignore */ entry)) as Mod;
+      expect(mod).toBeDefined();
       expect(console.log).toHaveBeenCalled();
       expect(process.exitCode).toBeUndefined();
+      EXAMPLE_ASSERTIONS[name]?.(mod);
     },
     EXAMPLE_TIMEOUT_MS,
   );
