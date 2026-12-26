@@ -168,3 +168,5 @@ if (tally.verified === 0) throw new Error('no webhook was verified — delivery 
 if (tally.rejected !== 1) throw new Error(`expected exactly 1 rejection, got ${tally.rejected}`);
 
 console.log('Done.');
+
+export const result = { verifiedCount: tally.verified, rejectedCount: tally.rejected };
