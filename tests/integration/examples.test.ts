@@ -22,6 +22,11 @@ const EXAMPLE_ASSERTIONS: Partial<Record<string, (mod: Mod) => void>> = {
     expect(r.po3Status).toBe('rejected');
     expect(r.pendingTotal).toBe(0);
   },
+  'decision-modes': (mod) => {
+    const r = mod['result'] as { r1Status: string; c1Status: string };
+    expect(r.r1Status).toBe('approved');
+    expect(r.c1Status).toBe('approved');
+  },
 };
 
 describe('examples', () => {

@@ -43,7 +43,7 @@ const r1 = await engine.submit({
   submittedBy: 'secretary',
 });
 await engine.approve(r1.id, { approverId: 'director_1' }); // 1/2 — still pending
-await engine.approve(r1.id, { approverId: 'director_2' }); // 2/2 — quorum reached → approved
+const r1Final = await engine.approve(r1.id, { approverId: 'director_2' }); // 2/2 — quorum reached → approved
 
 // ── Weighted: the CFO's vote (weight 3) clears the threshold alone ─────────
 await engine.defineTemplate({
@@ -71,6 +71,11 @@ const c1 = await engine.submit({
   documentType: 'capex',
   submittedBy: 'requester',
 });
-await engine.approve(c1.id, { approverId: 'cfo', comment: 'Approved' }); // weight 3 ≥ 3 → approved
+const c1Final = await engine.approve(c1.id, { approverId: 'cfo', comment: 'Approved' }); // weight 3 ≥ 3 → approved
 
 engine.shutdown();
+
+export const result = {
+  r1Status: r1Final.status,
+  c1Status: c1Final.status,
+};
