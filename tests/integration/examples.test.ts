@@ -39,6 +39,14 @@ const EXAMPLE_ASSERTIONS: Partial<Record<string, (mod: Mod) => void>> = {
     expect(r.verifiedCount).toBeGreaterThanOrEqual(1);
     expect(r.rejectedCount).toBe(1);
   },
+  'conditional-chain': (mod) => {
+    type Preview = { levelCount: number; conditionsApplied: string[] };
+    const r = mod['result'] as { standard: Preview; over25k: Preview; over100k: Preview; trusted: Preview };
+    expect(r.standard.levelCount).toBe(2); // Manager + Finance, no conditions
+    expect(r.over25k.levelCount).toBe(3);  // + CFO
+    expect(r.over100k.levelCount).toBe(4); // + CFO + Board
+    expect(r.trusted.levelCount).toBe(2);  // Finance skipped, CFO added
+  },
 };
 
 describe('examples', () => {

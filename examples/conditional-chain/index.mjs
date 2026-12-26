@@ -46,12 +46,15 @@ async function preview(label, data) {
   const { levels, conditionsApplied } = await engine.previewApprovalChain('Expense', data, 'employee');
   const chain = levels.map((l) => `${l.level}:${l.name}`).join(' → ');
   console.log(`${label}\n  chain: ${chain}\n  conditions fired: [${conditionsApplied.join(', ')}]\n`);
+  return { levelCount: levels.length, conditionsApplied };
 }
 
 console.log('──── Preview how the chain changes with the data ────\n');
-await preview('$5,000 standard expense', { amount: 5_000 });
-await preview('$40,000 expense', { amount: 40_000 });
-await preview('$250,000 expense', { amount: 250_000 });
-await preview('$40,000 from a trusted vendor (skips Finance)', { amount: 40_000, trustedVendor: true });
+const standard = await preview('$5,000 standard expense', { amount: 5_000 });
+const over25k = await preview('$40,000 expense', { amount: 40_000 });
+const over100k = await preview('$250,000 expense', { amount: 250_000 });
+const trusted = await preview('$40,000 from a trusted vendor (skips Finance)', { amount: 40_000, trustedVendor: true });
 
 engine.shutdown();
+
+export const result = { standard, over25k, over100k, trusted };
