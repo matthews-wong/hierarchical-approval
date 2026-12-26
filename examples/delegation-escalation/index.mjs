@@ -42,11 +42,17 @@ await engine.approve(t1.id, { approverId: 'deputy_manager' });
 console.log('\n──── TRV-001 (level 2): admin reassign + escalate ────');
 await engine.reassign(t1.id, { reassignedBy: 'workflow_admin', fromApprover: 'dept_head', toApprover: 'dept_head_new', reason: 'Left the company' });
 await engine.escalate(t1.id, { escalatedBy: 'workflow_admin' }); // adds the VP alongside the new dept head
-await engine.approve(t1.id, { approverId: 'vp', comment: 'Approved on escalation' });
+const t1Final = await engine.approve(t1.id, { approverId: 'vp', comment: 'Approved on escalation' });
 
 console.log('\n──── Audit trail for TRV-001 ────');
-for (const entry of await engine.getHistory(t1.id)) {
+const history = await engine.getHistory(t1.id);
+for (const entry of history) {
   console.log(`  ${entry.action.padEnd(11)} by ${entry.actorId} @ level ${entry.level}`);
 }
 
 engine.shutdown();
+
+export const result = {
+  t1Status: t1Final.status,
+  auditEntryCount: history.length,
+};

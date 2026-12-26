@@ -27,6 +27,12 @@ const EXAMPLE_ASSERTIONS: Partial<Record<string, (mod: Mod) => void>> = {
     expect(r.r1Status).toBe('approved');
     expect(r.c1Status).toBe('approved');
   },
+  'delegation-escalation': (mod) => {
+    const r = mod['result'] as { t1Status: string; auditEntryCount: number };
+    expect(r.t1Status).toBe('approved');
+    // submit + delegate + reassign + escalate + approve (level 1) + approve (level 2) = ≥6 audit entries
+    expect(r.auditEntryCount).toBeGreaterThanOrEqual(6);
+  },
 };
 
 describe('examples', () => {
