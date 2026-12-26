@@ -33,6 +33,12 @@ const EXAMPLE_ASSERTIONS: Partial<Record<string, (mod: Mod) => void>> = {
     // submit + delegate + reassign + escalate + approve (level 1) + approve (level 2) = ≥6 audit entries
     expect(r.auditEntryCount).toBeGreaterThanOrEqual(6);
   },
+  'webhook-notifications': (mod) => {
+    const r = mod['result'] as { verifiedCount: number; rejectedCount: number };
+    // Three events are delivered (submitted, approved, completed) + one forged request is rejected.
+    expect(r.verifiedCount).toBeGreaterThanOrEqual(1);
+    expect(r.rejectedCount).toBe(1);
+  },
 };
 
 describe('examples', () => {
