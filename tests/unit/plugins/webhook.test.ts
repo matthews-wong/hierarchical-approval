@@ -90,6 +90,11 @@ describe('WebhookNotificationAdapter — successful delivery', () => {
   it('constructs successfully without an explicit httpClient when a global fetch exists', () => {
     expect(() => new WebhookNotificationAdapter({ url: 'https://example.com/hook' })).not.toThrow();
   });
+
+  it('accepts plain http as well as https', () => {
+    // https was already covered; http must be accepted too (useful for local/internal endpoints)
+    expect(() => new WebhookNotificationAdapter({ url: 'http://internal.corp/hook' })).not.toThrow();
+  });
 });
 
 describe('WebhookNotificationAdapter — constructor validation', () => {

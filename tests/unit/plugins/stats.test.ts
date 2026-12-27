@@ -77,4 +77,13 @@ describe('computeTimingStats', () => {
     expect(stats.p50).toBe(30); // ceil(0.5 * 5) = 3 -> index 2
     expect(stats.p95).toBe(50); // ceil(0.95 * 5) = 5 -> index 4
   });
+
+  it('reports min == max == avg for a uniform sample set (all identical values)', () => {
+    const stats = computeTimingStats([7, 7, 7, 7]);
+    expect(stats.min).toBe(7);
+    expect(stats.max).toBe(7);
+    expect(stats.avg).toBe(7);
+    expect(stats.p50).toBe(7);
+    expect(stats.p95).toBe(7);
+  });
 });
