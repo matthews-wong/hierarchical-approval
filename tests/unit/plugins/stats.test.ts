@@ -39,6 +39,18 @@ describe('percentileNearestRank', () => {
     expect(percentileNearestRank([10, 20, 30], 0)).toBe(10);
   });
 
+  it('clamps a rank above n down to the last sample when p > 100', () => {
+    // p200: ceil(2.0 * 3) = 6, Math.min(6, 3) = 3 -> index 2 -> 30
+    expect(percentileNearestRank([10, 20, 30], 200)).toBe(30);
+  });
+
+  it('handles a two-element array across p50 boundary', () => {
+    // p50: ceil(0.5 * 2) = 1 -> index 0 -> 5 (not 10)
+    expect(percentileNearestRank([5, 10], 50)).toBe(5);
+    // p51: ceil(0.51 * 2) = ceil(1.02) = 2 -> index 1 -> 10
+    expect(percentileNearestRank([5, 10], 51)).toBe(10);
+  });
+
 });
 
 describe('computeTimingStats', () => {
