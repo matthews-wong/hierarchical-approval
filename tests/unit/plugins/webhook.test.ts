@@ -116,6 +116,17 @@ describe('WebhookNotificationAdapter — constructor validation', () => {
     expect(build).toThrow(ApprovalValidationError);
     expect(build).toThrow(`WebhookNotificationAdapter: url must be an absolute URL, got "${url}".`);
   });
+
+  it.each([
+    ['file:///etc/passwd', 'file:'],
+    ['javascript:alert(1)', 'javascript:'],
+    ['ftp://files.example.com/hook', 'ftp:'],
+  ])('rejects the url "%s" because scheme %s is not http or https', (url, scheme) => {
+    const build = (): WebhookNotificationAdapter => new WebhookNotificationAdapter({ url });
+
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow(`WebhookNotificationAdapter: url must use http or https, got "${scheme}".`);
+  });
 });
 
 describe('WebhookNotificationAdapter — signing', () => {

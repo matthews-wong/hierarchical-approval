@@ -70,7 +70,7 @@ export class WebhookDeliveryError extends Error {
 
 /** Configuration for {@link WebhookNotificationAdapter}. */
 export interface WebhookNotificationAdapterOptions {
-  /** Destination URL every notification event is POSTed to as JSON. Required. */
+  /** Destination URL every notification event is POSTed to as JSON. Must use `http` or `https`. Required. */
   url: string;
   /** Extra static headers merged into every request (e.g. `Authorization`). */
   headers?: Record<string, string>;
@@ -173,8 +173,8 @@ export class WebhookNotificationAdapter implements INotificationAdapter {
   private readonly random: () => number;
 
   /**
-   * @throws {@link ApprovalValidationError} if `options.url` is not a non-empty string or not an
-   *   absolute URL.
+   * @throws {@link ApprovalValidationError} if `options.url` is not a non-empty string, not an
+   *   absolute URL, or uses a scheme other than `http` or `https`.
    */
   constructor(options: WebhookNotificationAdapterOptions) {
     if (typeof options?.url !== 'string' || options.url === '') {
@@ -185,6 +185,12 @@ export class WebhookNotificationAdapter implements INotificationAdapter {
     if (!URL.canParse(options.url)) {
       throw new ApprovalValidationError(
         `WebhookNotificationAdapter: url must be an absolute URL, got "${options.url}".`,
+      );
+    }
+    const { protocol } = new URL(options.url);
+    if (protocol !== 'http:' && protocol !== 'https:') {
+      throw new ApprovalValidationError(
+        `WebhookNotificationAdapter: url must use http or https, got "${protocol}".`,
       );
     }
     this.url = options.url;

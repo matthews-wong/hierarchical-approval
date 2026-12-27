@@ -5,6 +5,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- `WebhookNotificationAdapter` now throws an `ApprovalValidationError` when `url` uses a scheme
+  other than `http` or `https` (e.g. `file:`, `javascript:`, `ftp:`), naming the rejected scheme.
+  Previously any absolute URL was accepted, allowing dangerous non-HTTP schemes.
+
 ## [4.3.0] - 2026-12-25
 
 ### Changed
