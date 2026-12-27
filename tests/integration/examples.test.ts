@@ -39,6 +39,11 @@ const EXAMPLE_ASSERTIONS: Partial<Record<string, (mod: Mod) => void>> = {
     expect(r.verifiedCount).toBe(4);
     expect(r.rejectedCount).toBe(1);
   },
+  'rbac-authorization': (mod) => {
+    const r = mod['result'] as { finalStatus: string; deniedActorId: string };
+    expect(r.finalStatus).toBe('approved');
+    expect(r.deniedActorId).toBe('eve');
+  },
   'conditional-chain': (mod) => {
     type Preview = { levelCount: number; conditionsApplied: readonly number[] };
     const r = mod['result'] as { standard: Preview; over25k: Preview; over100k: Preview; trusted: Preview };
