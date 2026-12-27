@@ -35,21 +35,31 @@ const EXAMPLE_ASSERTIONS: Partial<Record<string, (mod: Mod) => void>> = {
   },
   'webhook-notifications': (mod) => {
     const r = mod['result'] as { verifiedCount: number; rejectedCount: number };
-    // Three events are delivered (submitted, approved, completed) + one forged request is rejected.
-    expect(r.verifiedCount).toBeGreaterThanOrEqual(1);
+    // Four events: submitted, level-1 approved, level-2 approved, completed. One forged request is rejected.
+    expect(r.verifiedCount).toBe(4);
     expect(r.rejectedCount).toBe(1);
   },
   'conditional-chain': (mod) => {
-    type Preview = { levelCount: number; conditionsApplied: string[] };
+    type Preview = { levelCount: number; conditionsApplied: readonly number[] };
     const r = mod['result'] as { standard: Preview; over25k: Preview; over100k: Preview; trusted: Preview };
     expect(r.standard.levelCount).toBe(2); // Manager + Finance, no conditions
+    expect(r.standard.conditionsApplied).toEqual([]);
     expect(r.over25k.levelCount).toBe(3);  // + CFO
+    expect(r.over25k.conditionsApplied).toEqual([0]); // amount > 25k
     expect(r.over100k.levelCount).toBe(4); // + CFO + Board
+    expect(r.over100k.conditionsApplied).toEqual([0, 1]); // amount > 25k and > 100k
     expect(r.trusted.levelCount).toBe(2);  // Finance skipped, CFO added
+    expect(r.trusted.conditionsApplied).toEqual([0, 2]); // amount > 25k + trusted vendor
   },
 };
 
 describe('examples', () => {
+  // Fail fast if someone accidentally removes all examples — the it.each suite
+  // would otherwise pass vacuously with zero test cases.
+  beforeAll(() => {
+    expect(exampleNames.length).toBeGreaterThan(0);
+  });
+
   let savedExitCode: NodeJS.Process['exitCode'];
 
   beforeEach(() => {
