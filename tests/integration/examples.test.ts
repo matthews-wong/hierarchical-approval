@@ -59,9 +59,7 @@ const EXAMPLE_ASSERTIONS: Partial<Record<string, (mod: Mod) => void>> = {
 };
 
 describe('examples', () => {
-  // Fail fast if someone accidentally removes all examples — the it.each suite
-  // would otherwise pass vacuously with zero test cases.
-  beforeAll(() => {
+  it('has at least one example directory (guards against vacuous it.each)', () => {
     expect(exampleNames.length).toBeGreaterThan(0);
   });
 
