@@ -16,7 +16,7 @@
 
 import { ApprovalEngine, ApprovalForbiddenError } from '../../dist/index.js';
 import { MemoryAdapter } from '../../dist/adapters/MemoryAdapter.js';
-import { RbacAuthorizationPolicy } from '../../dist/plugins/resilience/index.js';
+import { RbacAuthorizationPolicy } from '../../dist/plugins/resilience.js';
 
 /** In a real application this would query a database or identity provider. */
 const ACTOR_ROLES = {

@@ -18,7 +18,7 @@ import { MemoryAdapter } from '../../dist/adapters/MemoryAdapter.js';
 import {
   CompositeAuthorizationPolicy,
   RbacAuthorizationPolicy,
-} from '../../dist/plugins/resilience/index.js';
+} from '../../dist/plugins/resilience.js';
 
 const ACTOR_ROLES = {
   alice:  ['dept_head'],
