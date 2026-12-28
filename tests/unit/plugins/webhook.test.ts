@@ -126,13 +126,25 @@ describe('WebhookNotificationAdapter — constructor validation', () => {
     ['file:///etc/passwd', 'file:'],
     ['javascript:alert(1)', 'javascript:'],
     ['ftp://files.example.com/hook', 'ftp:'],
-    ['ws://relay.example.com/hook', 'ws:'],
-    ['wss://relay.example.com/hook', 'wss:'],
   ])('rejects the url "%s" because scheme %s is not http or https', (url, scheme) => {
     const build = (): WebhookNotificationAdapter => new WebhookNotificationAdapter({ url });
 
     expect(build).toThrow(ApprovalValidationError);
     expect(build).toThrow(`WebhookNotificationAdapter: url must use http or https, got "${scheme}".`);
+  });
+
+  it('rejects ws:// URLs naming the scheme in the error', () => {
+    const build = (): WebhookNotificationAdapter =>
+      new WebhookNotificationAdapter({ url: 'ws://relay.example.com/hook' });
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow('WebhookNotificationAdapter: url must use http or https, got "ws:".');
+  });
+
+  it('rejects wss:// URLs naming the scheme in the error', () => {
+    const build = (): WebhookNotificationAdapter =>
+      new WebhookNotificationAdapter({ url: 'wss://relay.example.com/hook' });
+    expect(build).toThrow(ApprovalValidationError);
+    expect(build).toThrow('WebhookNotificationAdapter: url must use http or https, got "wss:".');
   });
 });
 
