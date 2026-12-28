@@ -184,6 +184,22 @@ describe('InMemoryMetricsAdapter', () => {
     expect(s.avg).toBe(25);
   });
 
+  it('percentiles are computed over the capped reservoir, not the full sample history', () => {
+    // cap=3; add 4 samples so the ring wraps once: retained=[20,30,40], evicted=10
+    const m = new InMemoryMetricsAdapter({ maxSamplesPerSeries: 3 });
+    for (const v of [10, 20, 30, 40])
+      m.timing('approval.operation_duration_ms', v, { operation: 'op' });
+    const s = m.snapshot().timings['approval.operation_duration_ms{operation="op"}']!;
+    // Lifetime aggregates must cover all 4 samples.
+    expect(s.count).toBe(4);
+    expect(s.sum).toBe(100);
+    expect(s.min).toBe(10);
+    expect(s.max).toBe(40);
+    // Percentiles are over the retained [20,30,40] only — if 10 were included p50 would be 20.
+    expect(s.p50).toBe(30);
+    expect(s.p95).toBe(40);
+  });
+
   it('a later sample lower than the running min updates min without touching max', () => {
     const m = new InMemoryMetricsAdapter();
     m.timing('approval.operation_duration_ms', 10, { operation: 'op' });
