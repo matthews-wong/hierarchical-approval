@@ -850,6 +850,7 @@ describe('CompositeAuditAdapter — constructor validation', () => {
 
   it.each([
     ['null', null],
+    ['undefined', undefined],
     ['a string', 'x'],
     ['a number', 42],
   ])('rejects a %s element in children, naming the index and value', (_label, element) => {
