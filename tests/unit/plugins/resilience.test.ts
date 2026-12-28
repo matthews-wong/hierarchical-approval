@@ -362,6 +362,7 @@ describe('CompositeAuthorizationPolicy — constructor validation', () => {
 
   it.each([
     ['null', null],
+    ['undefined', undefined],
     ['a string', 'x'],
     ['a number', 42],
   ])('rejects a %s element in policies, naming the index and value', (_label, element) => {
