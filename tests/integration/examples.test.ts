@@ -44,6 +44,12 @@ const EXAMPLE_ASSERTIONS: Partial<Record<string, (mod: Mod) => void>> = {
     expect(r.finalStatus).toBe('approved');
     expect(r.deniedActorId).toBe('eve');
   },
+  'composite-authorization': (mod) => {
+    const r = mod['result'] as { finalStatus: string; deniedActorId: string };
+    expect(r.finalStatus).toBe('approved');
+    // alice holds only dept_head, not budget_owner — denied by the AND composite
+    expect(r.deniedActorId).toBe('alice');
+  },
   'conditional-chain': (mod) => {
     type Preview = { levelCount: number; conditionsApplied: readonly number[] };
     const r = mod['result'] as { standard: Preview; over25k: Preview; over100k: Preview; trusted: Preview };
