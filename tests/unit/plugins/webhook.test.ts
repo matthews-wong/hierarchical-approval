@@ -90,14 +90,14 @@ describe('WebhookNotificationAdapter — successful delivery', () => {
   it('constructs successfully without an explicit httpClient when a global fetch exists', () => {
     expect(() => new WebhookNotificationAdapter({ url: 'https://example.com/hook' })).not.toThrow();
   });
+});
 
+describe('WebhookNotificationAdapter — constructor validation', () => {
   it('accepts plain http as well as https', () => {
     // https was already covered; http must be accepted too (useful for local/internal endpoints)
     expect(() => new WebhookNotificationAdapter({ url: 'http://internal.corp/hook' })).not.toThrow();
   });
-});
 
-describe('WebhookNotificationAdapter — constructor validation', () => {
   it.each([
     ['missing', undefined, 'undefined'],
     ['empty', '', ''],
@@ -126,6 +126,8 @@ describe('WebhookNotificationAdapter — constructor validation', () => {
     ['file:///etc/passwd', 'file:'],
     ['javascript:alert(1)', 'javascript:'],
     ['ftp://files.example.com/hook', 'ftp:'],
+    ['ws://relay.example.com/hook', 'ws:'],
+    ['wss://relay.example.com/hook', 'wss:'],
   ])('rejects the url "%s" because scheme %s is not http or https', (url, scheme) => {
     const build = (): WebhookNotificationAdapter => new WebhookNotificationAdapter({ url });
 
