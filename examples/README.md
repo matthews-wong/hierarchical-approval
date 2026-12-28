@@ -13,6 +13,7 @@ Then run any example with Node:
 | Example | What it shows | Run |
 |---|---|---|
 | **purchase-order** | The end-to-end basics: multi-level chain, an amount condition adding a CFO level, delegation, rejection, and pending-work queries. | `node examples/purchase-order/index.mjs` |
+| **composite-authorization** | AND-mode `CompositeAuthorizationPolicy` combining two RBAC policies: an actor must hold both the `dept_head` and `budget_owner` roles to approve. Shows a denied attempt and an authorized approval. | `node examples/composite-authorization/index.mjs` |
 | **conditional-chain** | How the chain reshapes from document data — `addLevels` by amount and `skipLevels` for trusted vendors — previewed without creating an instance. | `node examples/conditional-chain/index.mjs` |
 | **decision-modes** | `quorum` (any 2 of 3 directors) and `weighted` voting (CFO's vote clears the threshold alone). | `node examples/decision-modes/index.mjs` |
 | **delegation-escalation** | `delegate()` (by the approver), `reassign()` (by an admin), and `escalate()` to a higher authority, with the resulting audit trail. | `node examples/delegation-escalation/index.mjs` |
