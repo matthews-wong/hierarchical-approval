@@ -5,6 +5,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [4.3.1] - 2026-12-28
+
 ### Fixed
 
 - `WebhookNotificationAdapter` now throws an `ApprovalValidationError` when `url` uses a scheme
