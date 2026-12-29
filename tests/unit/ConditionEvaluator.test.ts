@@ -125,6 +125,20 @@ describe('ConditionEvaluator', () => {
     expect(evaluateConditions(rules, { vendor: null }).addLevels).toHaveLength(0);
   });
 
+  it('in does not fire when the actual field is missing; not_in fires because undefined is not in the list', () => {
+    // This asymmetry is intentional: not_in means "is not restricted to these values",
+    // which is vacuously true when the field is absent. Callers that need strict presence
+    // must combine not_in with an existence check.
+    const inRule: ConditionRule[] = [
+      { when: { field: 'region', operator: 'in', value: ['EU', 'APAC'] }, addLevels: [extraLevel] },
+    ];
+    const notInRule: ConditionRule[] = [
+      { when: { field: 'region', operator: 'not_in', value: ['EU', 'APAC'] }, addLevels: [extraLevel] },
+    ];
+    expect(evaluateConditions(inRule, {}).addLevels).toHaveLength(0);
+    expect(evaluateConditions(notInRule, {}).addLevels).toHaveLength(1);
+  });
+
   it('non-array in / not_in values never match', () => {
     const inRule: ConditionRule[] = [
       { when: { field: 'type', operator: 'in', value: 'A' }, addLevels: [extraLevel] },
