@@ -47,6 +47,20 @@ describe('boolean condition expressions', () => {
       expect(fires(when, { amount: 200, dept: 'eng' })).toBe(true);
       expect(fires(when, { amount: 200, dept: 'fin' })).toBe(false);
     });
+
+    it('short-circuits without evaluating later children', () => {
+      // A later child with an unknown operator would throw if it were reached.
+      const when: ConditionExpression = {
+        all: [
+          { field: 'amount', operator: '>', value: 100 },
+          { field: 'x', operator: 'no_such_operator', value: 1 },
+        ],
+      };
+      // amount <= 100 → first child fails → short-circuit; second never evaluated
+      expect(fires(when, { amount: 50 })).toBe(false);
+      // amount > 100 → first child passes → evaluate second → unknown operator throws
+      expect(() => fires(when, { amount: 200 })).toThrow(/Unknown condition operator/);
+    });
   });
 
   describe('any', () => {
