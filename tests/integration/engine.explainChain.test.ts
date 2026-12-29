@@ -211,4 +211,21 @@ describe('explainChain', () => {
     expect(e.levels).toHaveLength(2);
     expect(e.levels.every((l) => l.source === 'template')).toBe(true);
   });
+
+  it('returns empty active levels and full skipped list when all levels are skipped', async () => {
+    await engine.defineTemplate({
+      name: 'SKIP-ALL',
+      documentType: 'memo',
+      levels: [u(1, 'Manager', 'mgr'), u(2, 'Finance', 'fin')],
+      conditions: [
+        { when: { field: 'bypass', operator: '==', value: true }, skipLevels: [1, 2] },
+      ],
+    });
+    // submit() would throw ApprovalValidationError here; explainChain describes what would happen
+    const e = await engine.explainChain('SKIP-ALL', { bypass: true }, 'buyer');
+    expect(e.levels).toEqual([]);
+    expect(e.skipped).toHaveLength(2);
+    expect(e.skipped.map((s) => s.level)).toEqual([1, 2]);
+    expect(e.skipped.every((s) => s.skippedByRule === 0)).toBe(true);
+  });
 });
