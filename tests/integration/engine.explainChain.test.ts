@@ -198,4 +198,17 @@ describe('explainChain', () => {
     const cfo = e.levels.find((l) => l.level === 2);
     expect(cfo?.addedByRule).toBe(0);
   });
+
+  it('returns empty rules and skipped arrays for a template with no conditions', async () => {
+    await engine.defineTemplate({
+      name: 'NOCOND',
+      documentType: 'memo',
+      levels: [u(1, 'Manager', 'mgr'), u(2, 'Finance', 'fin')],
+    });
+    const e = await engine.explainChain('NOCOND', {}, 'buyer');
+    expect(e.rules).toEqual([]);
+    expect(e.skipped).toEqual([]);
+    expect(e.levels).toHaveLength(2);
+    expect(e.levels.every((l) => l.source === 'template')).toBe(true);
+  });
 });
