@@ -161,6 +161,17 @@ describe('simulate', () => {
     ]);
   });
 
+  it('honours skip conditions — a skipped level is absent from the result chain', async () => {
+    await engine.defineTemplate({
+      name: 'WithSkip',
+      documentType: 'doc',
+      levels: [u(1, 'Manager', 'mgr'), u(2, 'Finance', 'fin')],
+      conditions: [{ when: { field: 'internal', operator: '==', value: true }, skipLevels: [2] }],
+    });
+    const r = await engine.simulate({ templateName: 'WithSkip', data: { internal: true }, submittedBy: 'buyer' });
+    expect(r.levels.map((l) => l.name)).toEqual(['Manager']);
+  });
+
   it('throws for a template that does not exist', async () => {
     await expect(
       engine.simulate({ templateName: 'nope', data: {}, submittedBy: 'buyer' }),
