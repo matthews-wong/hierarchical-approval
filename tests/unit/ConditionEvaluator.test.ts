@@ -116,6 +116,15 @@ describe('ConditionEvaluator', () => {
     expect(evaluateConditions(rules, { vendor: { region: 'EU' } }).addLevels).toHaveLength(0);
   });
 
+  it('a null intermediate dot-path segment resolves to undefined rather than throwing', () => {
+    // getField stops traversal and returns undefined when any segment is null —
+    // the obj !== null guard in its reduce prevents TypeError on null[key].
+    const rules: ConditionRule[] = [
+      { when: { field: 'vendor.country', operator: '==', value: 'US' }, addLevels: [extraLevel] },
+    ];
+    expect(evaluateConditions(rules, { vendor: null }).addLevels).toHaveLength(0);
+  });
+
   it('non-array in / not_in values never match', () => {
     const inRule: ConditionRule[] = [
       { when: { field: 'type', operator: 'in', value: 'A' }, addLevels: [extraLevel] },
