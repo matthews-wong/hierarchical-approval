@@ -284,6 +284,29 @@ describe('previewApprovalChain', () => {
     const result = await engine.previewApprovalChain('Broken', {}, 'alice');
     expect(result.levels).toEqual([{ level: 1, name: 'Bad', resolvedApprovers: [], mode: 'any' }]);
   });
+
+  it('excludes a level that a matching skip condition removes, and reports the condition index', async () => {
+    await engine.defineTemplate({
+      name: 'WithSkip',
+      documentType: 'doc',
+      levels: [
+        { level: 1, name: 'Manager', approvers: [{ type: 'user', userId: 'mgr1' }], mode: 'any' },
+        { level: 2, name: 'Finance', approvers: [{ type: 'user', userId: 'fin1' }], mode: 'any' },
+      ],
+      conditions: [
+        { when: { field: 'internal', operator: '==', value: true }, skipLevels: [2] },
+      ],
+    });
+
+    const result = await engine.previewApprovalChain('WithSkip', { internal: true }, 'alice');
+    expect(result.levels).toHaveLength(1);
+    expect(result.levels[0]?.name).toBe('Manager');
+    expect(result.conditionsApplied).toContain(0);
+  });
+
+  it('throws for a template that does not exist', async () => {
+    await expect(engine.previewApprovalChain('no-such-template', {}, 'alice')).rejects.toThrow();
+  });
 });
 
 // ─── bulkApprove / bulkReject ─────────────────────────────────────────────────
