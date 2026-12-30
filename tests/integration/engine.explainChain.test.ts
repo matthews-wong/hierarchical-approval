@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ApprovalEngine } from '../../src/engine/ApprovalEngine.js';
 import { MemoryAdapter } from '../../src/adapters/MemoryAdapter.js';
+import { ApprovalTemplateNotFoundError } from '../../src/errors.js';
 
 const u = (n: number, name: string, userId: string) => ({
   level: n,
@@ -139,8 +140,8 @@ describe('explainChain', () => {
     expect(e.levels.map((l) => l.level)).toEqual(i.levels.map((l) => l.level));
   });
 
-  it('throws for a template that does not exist', async () => {
-    await expect(engine.explainChain('nope', {}, 'buyer')).rejects.toThrow();
+  it('throws ApprovalTemplateNotFoundError for a template that does not exist', async () => {
+    await expect(engine.explainChain('nope', {}, 'buyer')).rejects.toThrow(ApprovalTemplateNotFoundError);
   });
 
   it('attributes a skip to the first matching rule when two rules skip the same level', async () => {
