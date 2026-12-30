@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ApprovalEngine } from '../../src/engine/ApprovalEngine.js';
 import { MemoryAdapter } from '../../src/adapters/MemoryAdapter.js';
+import { ApprovalTemplateNotFoundError } from '../../src/errors.js';
 
 const u = (n: number, name: string, userId: string) => ({
   level: n,
@@ -169,12 +170,15 @@ describe('simulate', () => {
       conditions: [{ when: { field: 'internal', operator: '==', value: true }, skipLevels: [2] }],
     });
     const r = await engine.simulate({ templateName: 'WithSkip', data: { internal: true }, submittedBy: 'buyer' });
-    expect(r.levels.map((l) => l.name)).toEqual(['Manager']);
+    expect(r.levels).toHaveLength(1);
+    expect(r.levels[0]?.name).toBe('Manager');
+    expect(r.levels[0]?.level).toBe(1);
+    expect(r.levels[0]?.approvers).toEqual(['mgr']);
   });
 
-  it('throws for a template that does not exist', async () => {
+  it('throws ApprovalTemplateNotFoundError for a template that does not exist', async () => {
     await expect(
       engine.simulate({ templateName: 'nope', data: {}, submittedBy: 'buyer' }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(ApprovalTemplateNotFoundError);
   });
 });
