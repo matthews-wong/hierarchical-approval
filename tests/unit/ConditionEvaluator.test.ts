@@ -137,6 +137,11 @@ describe('ConditionEvaluator', () => {
     ];
     expect(evaluateConditions(inRule, {}).addLevels).toHaveLength(0);
     expect(evaluateConditions(notInRule, {}).addLevels).toHaveLength(1);
+
+    // Key present but explicitly set to undefined behaves identically to key absent:
+    // undefined is not included in the list, so not_in still fires.
+    expect(evaluateConditions(inRule, { region: undefined }).addLevels).toHaveLength(0);
+    expect(evaluateConditions(notInRule, { region: undefined }).addLevels).toHaveLength(1);
   });
 
   it('non-array in / not_in values never match', () => {
