@@ -9,6 +9,7 @@ import { MemoryAdapter } from '../../src/adapters/MemoryAdapter.js';
 import {
   ApprovalError,
   ApprovalForbiddenError,
+  ApprovalTemplateNotFoundError,
   ApprovalValidationError,
 } from '../../src/errors.js';
 import type { ApprovalTemplateConfig } from '../../src/types/index.js';
@@ -304,8 +305,10 @@ describe('previewApprovalChain', () => {
     expect(result.conditionsApplied).toContain(0);
   });
 
-  it('throws for a template that does not exist', async () => {
-    await expect(engine.previewApprovalChain('no-such-template', {}, 'alice')).rejects.toThrow();
+  it('throws ApprovalTemplateNotFoundError for a template that does not exist', async () => {
+    await expect(
+      engine.previewApprovalChain('no-such-template', {}, 'alice'),
+    ).rejects.toThrow(ApprovalTemplateNotFoundError);
   });
 });
 
