@@ -2887,6 +2887,7 @@ export class ApprovalEngine {
    * @param templateName - Template to explain.
    * @param data - Document data the conditions are evaluated against.
    * @param submittedBy - Submitter, used for approver resolution.
+   * @throws {@link ApprovalTemplateNotFoundError} if no template is registered under `templateName`.
    */
   async explainChain(
     templateName: string,
@@ -3000,6 +3001,7 @@ export class ApprovalEngine {
    * usually the answer the caller was looking for.
    *
    * @param opts - Template, document data, submitter and the decisions to play.
+   * @throws {@link ApprovalTemplateNotFoundError} if `opts.templateName` is not defined.
    */
   async simulate(opts: {
     templateName: string;
