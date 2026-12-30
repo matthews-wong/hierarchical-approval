@@ -440,6 +440,23 @@ describe('bulkReject', () => {
     expect(result.failed[0]?.error.message).toBe('Error: policy backend unreachable');
     await strictEngine.shutdown();
   });
+
+  it('throws ApprovalValidationError when exceeding maxBulkItems', async () => {
+    const engine2 = new ApprovalEngine({ adapter: new MemoryAdapter(), tenantId: 'x2', escalationPollIntervalMs: 999999, maxBulkItems: 2 });
+    await engine2.defineTemplate(simpleTemplate);
+    await expect(engine2.bulkReject(['a', 'b', 'c'], { approverId: 'approver1', reason: 'too many' })).rejects.toThrow(ApprovalValidationError);
+    await engine2.shutdown();
+  });
+
+  it('processes a duplicate id sequentially, failing the second once the first has decided it', async () => {
+    const inst = await engine.submit({ templateName: 'Simple', documentId: 'BRD-1', documentType: 'doc', submittedBy: 'alice', data: {} });
+
+    const result = await engine.bulkReject([inst.id, inst.id], { approverId: 'approver1', reason: 'dup test' });
+    expect(result.total).toBe(2);
+    expect(result.succeeded).toHaveLength(1);
+    expect(result.failed).toHaveLength(1);
+    expect(result.failed[0]?.instanceId).toBe(inst.id);
+  });
 });
 
 // ─── override ─────────────────────────────────────────────────────────────────
