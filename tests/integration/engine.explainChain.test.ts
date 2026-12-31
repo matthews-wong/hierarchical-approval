@@ -226,6 +226,7 @@ describe('explainChain', () => {
     const e = await engine.explainChain('SKIP-ALL', { bypass: true }, 'buyer');
     expect(e.levels).toEqual([]);
     expect(e.rules).toHaveLength(1);
+    expect(e.rules[0]?.skipsLevels).toEqual([1, 2]);
     expect(e.skipped).toHaveLength(2);
     expect(e.skipped.map((s) => s.level)).toEqual([1, 2]);
     expect(e.skipped.every((s) => s.skippedByRule === 0)).toBe(true);
