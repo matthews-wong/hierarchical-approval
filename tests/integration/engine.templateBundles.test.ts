@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ApprovalEngine, TEMPLATE_BUNDLE_VERSION } from '../../src/engine/ApprovalEngine.js';
 import { MemoryAdapter } from '../../src/adapters/MemoryAdapter.js';
+import { ApprovalTemplateNotFoundError } from '../../src/errors.js';
 import type { TemplateBundle } from '../../src/engine/ApprovalEngine.js';
 
 const u = (n: number, name: string, userId: string) => ({
@@ -123,7 +124,7 @@ describe('template bundles', () => {
       const result = await target.importTemplates(bundle, { dryRun: true });
       expect(result.dryRun).toBe(true);
       expect(result.created.sort()).toEqual(['INV', 'PO']);
-      await expect(target.getTemplate('PO')).rejects.toThrow();
+      await expect(target.getTemplate('PO')).rejects.toThrow(ApprovalTemplateNotFoundError);
     });
 
     it('dryRun reports an upsert on an existing template without bumping its version', async () => {
@@ -151,7 +152,7 @@ describe('template bundles', () => {
       const result = await target.importTemplates(bundle);
       expect(result.created).toEqual(['INV']);
       expect(result.errors).toEqual([{ name: 'PO', message: 'storage unavailable' }]);
-      await expect(target.getTemplate('PO')).rejects.toThrow();
+      await expect(target.getTemplate('PO')).rejects.toThrow(ApprovalTemplateNotFoundError);
     });
 
     it('rejects an unsupported bundle version', async () => {
@@ -187,8 +188,8 @@ describe('template bundles', () => {
       );
 
       // A half-applied bundle is worse than one rejected outright: nothing landed.
-      await expect(target.getTemplate('PO')).rejects.toThrow();
-      await expect(target.getTemplate('INV')).rejects.toThrow();
+      await expect(target.getTemplate('PO')).rejects.toThrow(ApprovalTemplateNotFoundError);
+      await expect(target.getTemplate('INV')).rejects.toThrow(ApprovalTemplateNotFoundError);
     });
 
     it('names the offending template in the validation error', async () => {
