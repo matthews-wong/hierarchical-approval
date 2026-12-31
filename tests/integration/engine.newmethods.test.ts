@@ -393,8 +393,10 @@ describe('bulkApprove', () => {
     const result = await engine.bulkApprove([inst.id, inst.id], { approverId: 'approver1' });
     expect(result.total).toBe(2);
     expect(result.succeeded).toHaveLength(1);
+    expect(result.succeeded[0]?.id).toBe(inst.id);
     expect(result.failed).toHaveLength(1);
     expect(result.failed[0]?.instanceId).toBe(inst.id);
+    expect(result.failed[0]?.error).toBeInstanceOf(ApprovalError);
   });
 });
 
@@ -454,8 +456,10 @@ describe('bulkReject', () => {
     const result = await engine.bulkReject([inst.id, inst.id], { approverId: 'approver1', reason: 'dup test' });
     expect(result.total).toBe(2);
     expect(result.succeeded).toHaveLength(1);
+    expect(result.succeeded[0]?.id).toBe(inst.id);
     expect(result.failed).toHaveLength(1);
     expect(result.failed[0]?.instanceId).toBe(inst.id);
+    expect(result.failed[0]?.error).toBeInstanceOf(ApprovalError);
   });
 });
 
