@@ -142,9 +142,10 @@ describe('RetryPolicy', () => {
     const engine2 = new ApprovalEngine({ adapter });
     await engine2.approve(instance.id, { approverId: 'mgr1' }); // bumps version
 
-    // engine (maxAttempts=1) tries to approve but gets conflict after 0 retries
+    // engine (maxAttempts=1) tries to approve but gets conflict after 0 retries;
+    // in MemoryAdapter the race manifests as a forbidden error (mgr1 is not on level 2)
     await expect(engine.approve(instance.id, { approverId: 'mgr1' }))
-      .rejects.toThrow();
+      .rejects.toThrow(ApprovalForbiddenError);
     await engine.shutdown();
     await engine2.shutdown();
   });
@@ -875,7 +876,7 @@ describe('Template versioning', () => {
 
   it('updateTemplate throws on non-existent template', async () => {
     const { engine } = ApprovalTestKit.create();
-    await expect(engine.updateTemplate(basicTemplate)).rejects.toThrow();
+    await expect(engine.updateTemplate(basicTemplate)).rejects.toThrow(ApprovalTemplateNotFoundError);
   });
 
   it('in-flight instance keeps templateSnapshot from submission time', async () => {
