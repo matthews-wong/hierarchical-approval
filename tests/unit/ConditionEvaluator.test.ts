@@ -142,6 +142,10 @@ describe('ConditionEvaluator', () => {
     // undefined is not included in the list, so not_in still fires.
     expect(evaluateConditions(inRule, { region: undefined }).addLevels).toHaveLength(0);
     expect(evaluateConditions(notInRule, { region: undefined }).addLevels).toHaveLength(1);
+
+    // null is also not in the list, so the same asymmetry applies.
+    expect(evaluateConditions(inRule, { region: null }).addLevels).toHaveLength(0);
+    expect(evaluateConditions(notInRule, { region: null }).addLevels).toHaveLength(1);
   });
 
   it('non-array in / not_in values never match', () => {
