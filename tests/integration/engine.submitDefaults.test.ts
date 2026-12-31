@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ApprovalEngine } from '../../src/engine/ApprovalEngine.js';
 import { MemoryAdapter } from '../../src/adapters/MemoryAdapter.js';
+import { ApprovalValidationError } from '../../src/errors.js';
 
 describe('submit defaults', () => {
   const setup = async (): Promise<ApprovalEngine> => {
@@ -89,6 +90,6 @@ describe('submit defaults', () => {
         submittedBy: 'buyer',
         expiresAt: 'not-a-date',
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(ApprovalValidationError);
   });
 });
