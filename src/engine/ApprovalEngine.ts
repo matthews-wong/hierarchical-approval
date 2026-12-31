@@ -944,7 +944,7 @@ export class ApprovalEngine {
    * instance, that instance is returned unchanged instead of creating a
    * duplicate — safe to retry on network failure.
    *
-   * @throws {@link ApprovalTemplateNotFoundError} if `raw.templateName` is not defined.
+   * @throws {@link ApprovalTemplateNotFoundError} if no template is registered under `raw.templateName`.
    * @throws {@link ApprovalValidationError} if `raw` fails schema validation, or if
    *   condition evaluation leaves no levels (or a duplicate level number) to open.
    *
@@ -3001,7 +3001,7 @@ export class ApprovalEngine {
    * usually the answer the caller was looking for.
    *
    * @param opts - Template, document data, submitter and the decisions to play.
-   * @throws {@link ApprovalTemplateNotFoundError} if `opts.templateName` is not defined.
+   * @throws {@link ApprovalTemplateNotFoundError} if no template is registered under `opts.templateName`.
    */
   async simulate(opts: {
     templateName: string;
