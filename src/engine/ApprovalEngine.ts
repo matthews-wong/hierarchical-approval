@@ -3355,8 +3355,10 @@ export class ApprovalEngine {
   }
 
   /**
-   * Approve multiple instances in one call. Never throws — failures collected in result.failed.
+   * Approve multiple instances in one call. Per-instance failures are collected in
+   * `result.failed` rather than thrown; only the size guard throws.
    *
+   * @throws {@link ApprovalValidationError} if `instanceIds.length` exceeds `maxBulkItems`.
    * @example
    * ```ts
    * const { succeeded, failed } = await engine.bulkApprove(ids, { approverId: 'bob' });
@@ -3385,7 +3387,17 @@ export class ApprovalEngine {
     return result;
   }
 
-  /** Reject multiple instances in one call. Never throws — failures collected in result.failed. */
+  /**
+   * Reject multiple instances in one call. Per-instance failures are collected in
+   * `result.failed` rather than thrown; only the size guard throws.
+   *
+   * @throws {@link ApprovalValidationError} if `instanceIds.length` exceeds `maxBulkItems`.
+   * @example
+   * ```ts
+   * const { succeeded, failed } = await engine.bulkReject(ids, { approverId: 'bob', reason: 'rejected' });
+   * for (const { instanceId, error } of failed) console.warn(instanceId, error.code);
+   * ```
+   */
   async bulkReject(
     instanceIds: string[],
     raw: RejectOptions,
