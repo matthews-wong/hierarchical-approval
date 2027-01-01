@@ -397,6 +397,8 @@ describe('bulkApprove', () => {
     expect(result.failed).toHaveLength(1);
     expect(result.failed[0]?.instanceId).toBe(inst.id);
     expect(result.failed[0]?.error).toBeInstanceOf(ApprovalError);
+    // The terminal-state guard in assertStatus throws with INVALID_STATUS
+    expect(result.failed[0]?.error.code).toBe('INVALID_STATUS');
   });
 });
 
@@ -460,6 +462,7 @@ describe('bulkReject', () => {
     expect(result.failed).toHaveLength(1);
     expect(result.failed[0]?.instanceId).toBe(inst.id);
     expect(result.failed[0]?.error).toBeInstanceOf(ApprovalError);
+    expect(result.failed[0]?.error.code).toBe('INVALID_STATUS');
   });
 });
 
