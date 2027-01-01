@@ -131,19 +131,20 @@ describe('IdGeneratorFn injection', () => {
 // ─── RetryPolicy ─────────────────────────────────────────────────────────────
 
 describe('RetryPolicy', () => {
-  it('respects maxAttempts=1 — does not retry on conflict', async () => {
+  it('throws ApprovalForbiddenError when another engine has already advanced the instance past the approver level', async () => {
     const adapter = new MemoryAdapter();
     const engine = new ApprovalEngine({ adapter, retryPolicy: { maxAttempts: 1, baseDelayMs: 0 } });
 
     await engine.defineTemplate(basicTemplate);
     const instance = await engine.submit({ templateName: 'enterprise-test', documentId: 'doc-1', documentType: 'invoice', submittedBy: 'user1', data: {} });
 
-    // Simulate conflict by advancing version manually via second engine
+    // A second engine advances the instance to level 2; mgr1 is no longer an approver
     const engine2 = new ApprovalEngine({ adapter });
-    await engine2.approve(instance.id, { approverId: 'mgr1' }); // bumps version
+    await engine2.approve(instance.id, { approverId: 'mgr1' });
 
-    // engine (maxAttempts=1) tries to approve but gets conflict after 0 retries;
-    // in MemoryAdapter the race manifests as a forbidden error (mgr1 is not on level 2)
+    // The first engine's stale view still sees level 1 — approve() discovers mgr1
+    // is not on the current level and throws ApprovalForbiddenError rather than
+    // retrying (with MemoryAdapter there is no CAS conflict; the state advanced).
     await expect(engine.approve(instance.id, { approverId: 'mgr1' }))
       .rejects.toThrow(ApprovalForbiddenError);
     await engine.shutdown();
