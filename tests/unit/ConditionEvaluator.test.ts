@@ -223,6 +223,28 @@ describe('ConditionEvaluator', () => {
     expect(evaluateConditions(rules, { code: '100' }).addLevels).toHaveLength(0);
   });
 
+  it('== matches a null field value when the rule also expects null', () => {
+    const rules: ConditionRule[] = [
+      { when: { field: 'override', operator: '==', value: null }, addLevels: [extraLevel] },
+    ];
+    // null === null → match
+    expect(evaluateConditions(rules, { override: null }).addLevels).toHaveLength(1);
+    // non-null value → no match
+    expect(evaluateConditions(rules, { override: 'yes' }).addLevels).toHaveLength(0);
+    // absent field (undefined) !== null → no match
+    expect(evaluateConditions(rules, {}).addLevels).toHaveLength(0);
+  });
+
+  it('!= fires when the field value is null and the rule expects a non-null value', () => {
+    const rules: ConditionRule[] = [
+      { when: { field: 'dept', operator: '!=', value: 'finance' }, addLevels: [extraLevel] },
+    ];
+    // null !== 'finance' → fires
+    expect(evaluateConditions(rules, { dept: null }).addLevels).toHaveLength(1);
+    // 'finance' !== 'finance' is false → does not fire
+    expect(evaluateConditions(rules, { dept: 'finance' }).addLevels).toHaveLength(0);
+  });
+
   it('a custom operator registered with registerConditionOperator is applied', () => {
     registerConditionOperator(
       'starts_with',
