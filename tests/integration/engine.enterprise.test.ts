@@ -145,8 +145,9 @@ describe('RetryPolicy', () => {
     // The first engine's stale view still sees level 1 — approve() discovers mgr1
     // is not on the current level and throws ApprovalForbiddenError rather than
     // retrying (with MemoryAdapter there is no CAS conflict; the state advanced).
-    await expect(engine.approve(instance.id, { approverId: 'mgr1' }))
-      .rejects.toThrow(ApprovalForbiddenError);
+    const err = await engine.approve(instance.id, { approverId: 'mgr1' }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApprovalForbiddenError);
+    expect((err as ApprovalForbiddenError).toHttpStatus()).toBe(403);
     await engine.shutdown();
     await engine2.shutdown();
   });
