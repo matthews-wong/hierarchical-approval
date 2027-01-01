@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ApprovalEngine } from '../../src/engine/ApprovalEngine.js';
 import { MemoryAdapter } from '../../src/adapters/MemoryAdapter.js';
 import { EscalationScheduler } from '../../src/engine/EscalationScheduler.js';
+import { ApprovalError } from '../../src/errors.js';
 import type { Clock } from '../../src/utils/Clock.js';
 import type { InfoRequestedEvent, InfoProvidedEvent } from '../../src/types/index.js';
 
@@ -196,7 +197,7 @@ describe('request for information', () => {
       await engine.cancel(i.id, { cancelledBy: 'buyer', reason: 'x' });
       await expect(
         engine.requestInfo(i.id, { approverId: 'mgr', question: 'Why?' }),
-      ).rejects.toThrow();
+      ).rejects.toThrow(ApprovalError);
     });
 
     it('is subject to the authorization policy', async () => {
