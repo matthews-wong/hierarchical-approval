@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ApprovalEngine } from '../../src/engine/ApprovalEngine.js';
 import { MemoryAdapter } from '../../src/adapters/MemoryAdapter.js';
 import { PostgresAdapter } from '../../src/adapters/PostgresAdapter.js';
+import { ApprovalNotFoundError } from '../../src/errors.js';
 import { FakePool } from '../unit/adapters/_fakePg.js';
 import type { Clock } from '../../src/utils/Clock.js';
 import type { Pool } from 'pg';
@@ -53,7 +54,7 @@ describe('purgeInstances', () => {
     const result = await engine.purgeInstances({ olderThan: cutoff() });
 
     expect(result.purged.map((p) => p.instanceId)).toEqual([i.id]);
-    await expect(engine.getInstance(i.id)).rejects.toThrow();
+    await expect(engine.getInstance(i.id)).rejects.toThrow(ApprovalNotFoundError);
   });
 
   it('leaves a pending instance alone', async () => {
