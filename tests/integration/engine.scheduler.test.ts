@@ -289,6 +289,35 @@ describe('SLA tracking', () => {
     await engine.shutdown();
   });
 
+  it('sets slaDeadlineAt at submit time from template.slaDeadlineHours', async () => {
+    // slaDeadlineHours takes the left side of the ternary; slaDeadlineDays is the fallback.
+    const engine = makeEngine();
+    await engine.defineTemplate({
+      name: 'SLA8H',
+      documentType: 'doc',
+      slaDeadlineHours: 8,
+      levels: [{ level: 1, name: 'L1', approvers: [{ type: 'user', userId: 'u1' }], mode: 'any' }],
+    });
+
+    const before = new Date();
+    const instance = await engine.submit({
+      templateName: 'SLA8H',
+      documentId: 'SLA-H-001',
+      documentType: 'doc',
+      submittedBy: 'alice',
+      data: {},
+    });
+    const after = new Date();
+
+    expect(instance.slaDeadlineAt).toBeDefined();
+    const expectedMs = 8 * 3_600_000;
+    const actualDiff = instance.slaDeadlineAt!.getTime() - before.getTime();
+    expect(actualDiff).toBeGreaterThanOrEqual(expectedMs - 100);
+    expect(actualDiff).toBeLessThanOrEqual(expectedMs + (after.getTime() - before.getTime()) + 100);
+
+    await engine.shutdown();
+  });
+
   it('scheduler sets slaBreachedAt and emits approval:sla_breached', async () => {
     const adapter = new MemoryAdapter();
     const localEngine = new ApprovalEngine({
