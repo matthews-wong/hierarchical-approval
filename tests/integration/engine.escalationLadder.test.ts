@@ -580,6 +580,20 @@ describe('escalation ladders', () => {
     expect(compareStepsByDelay(daysBased, delayLess)).toBeGreaterThan(0);
   });
 
+  it('compareStepsByDelay uses afterHours directly when present, in both argument positions', () => {
+    // afterHours takes the left side of the `afterHours ?? ...` branch.
+    // 12 h = 12 h; 1 day = 24 h — so hoursBased sorts before daysBased.
+    const hoursBased = { afterHours: 12, escalateTo: { type: 'user' as const, userId: 'soon' } };
+    const daysBased = { afterDays: 1, escalateTo: { type: 'user' as const, userId: 'later' } };
+
+    expect(compareStepsByDelay(hoursBased, daysBased)).toBeLessThan(0);
+    expect(compareStepsByDelay(daysBased, hoursBased)).toBeGreaterThan(0);
+
+    // Both arguments hours-based: equal delay → 0.
+    const same = { afterHours: 12, escalateTo: { type: 'user' as const, userId: 'a' } };
+    expect(compareStepsByDelay(same, hoursBased)).toBe(0);
+  });
+
   it('records each escalation in the audit trail', async () => {
     const i = await submit();
     clock.advanceDays(2);
