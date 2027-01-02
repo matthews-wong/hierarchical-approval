@@ -135,6 +135,35 @@ describe('getWorkload', () => {
     expect((await rowFor('alice'))?.onHold).toBe(1);
   });
 
+  it('reports both overdue and onHold when an instance is past its escalation deadline and on hold', async () => {
+    await engine.defineTemplate({
+      name: 'ESC-HOLD',
+      documentType: 'esc-hold',
+      levels: [one(1, 'Manager', 'alice', { escalationAfterDays: 2 })],
+    });
+    const i = await engine.submit({
+      templateName: 'ESC-HOLD',
+      documentId: 'eh-1',
+      documentType: 'esc-hold',
+      submittedBy: 'buyer',
+      data: {},
+    });
+
+    await engine.requestInfo(i.id, { approverId: 'alice', question: 'Any procurement notes?' });
+
+    // onHold=1, overdue=0 before the deadline passes
+    const before = await rowFor('alice');
+    expect(before?.onHold).toBe(1);
+    expect(before?.overdue).toBe(0);
+
+    clock.advanceDays(3);
+
+    // onHold=1, overdue=1 — both flags accumulate independently
+    const after = await rowFor('alice');
+    expect(after?.onHold).toBe(1);
+    expect(after?.overdue).toBe(1);
+  });
+
   it('drops an approver who has already voted on an open level', async () => {
     await engine.defineTemplate({
       name: 'BOARD',
