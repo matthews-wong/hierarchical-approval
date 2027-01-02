@@ -245,6 +245,23 @@ describe('ConditionEvaluator', () => {
     expect(evaluateConditions(rules, { dept: 'finance' }).addLevels).toHaveLength(0);
   });
 
+  it('!= fires when the field is absent — undefined !== non-undefined is true', () => {
+    // An absent field resolves to undefined. Unlike == (where undefined === null
+    // is false and the rule does not fire), != uses !==, so undefined !== any
+    // non-undefined expected value is true and the rule fires. Callers that need
+    // strict presence should combine != with an explicit presence guard.
+    const rules: ConditionRule[] = [
+      { when: { field: 'dept', operator: '!=', value: 'finance' }, addLevels: [extraLevel] },
+    ];
+    // absent field → undefined !== 'finance' → fires
+    expect(evaluateConditions(rules, {}).addLevels).toHaveLength(1);
+    // absent field against null expected value → undefined !== null → also fires
+    const nullExpected: ConditionRule[] = [
+      { when: { field: 'dept', operator: '!=', value: null }, addLevels: [extraLevel] },
+    ];
+    expect(evaluateConditions(nullExpected, {}).addLevels).toHaveLength(1);
+  });
+
   it('a custom operator registered with registerConditionOperator is applied', () => {
     registerConditionOperator(
       'starts_with',
