@@ -133,7 +133,9 @@ describe('IdGeneratorFn injection', () => {
 describe('RetryPolicy', () => {
   it('throws ApprovalForbiddenError when another engine has already advanced the instance past the approver level', async () => {
     const adapter = new MemoryAdapter();
-    const engine = new ApprovalEngine({ adapter, retryPolicy: { maxAttempts: 1, baseDelayMs: 0 } });
+    // No retryPolicy override: MemoryAdapter has no CAS, so the stale-view scenario
+    // manifests as ApprovalForbiddenError (mgr1 is not on level 2), not a conflict.
+    const engine = new ApprovalEngine({ adapter });
 
     await engine.defineTemplate(basicTemplate);
     const instance = await engine.submit({ templateName: 'enterprise-test', documentId: 'doc-1', documentType: 'invoice', submittedBy: 'user1', data: {} });
@@ -148,6 +150,7 @@ describe('RetryPolicy', () => {
     const err = await engine.approve(instance.id, { approverId: 'mgr1' }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApprovalForbiddenError);
     expect((err as ApprovalForbiddenError).toHttpStatus()).toBe(403);
+    expect((err as ApprovalForbiddenError).code).toBe('FORBIDDEN');
     await engine.shutdown();
     await engine2.shutdown();
   });
