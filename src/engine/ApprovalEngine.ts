@@ -3556,11 +3556,6 @@ export class ApprovalEngine {
   }
 
   /**
-   * Aggregate counts for dashboards. Accepts an optional filter (documentType,
-   * submittedBy, date range) — `status` is ignored since every status is counted.
-   * Adapter-agnostic: issues one cheap count query per status plus an overdue scan.
-   */
-  /**
    * Who currently owes a decision, and how overdue they are.
    *
    * `getStatistics()` answers how the tenant is doing; this answers who is
